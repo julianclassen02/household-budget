@@ -58,7 +58,7 @@ button{cursor:pointer;touch-action:manipulation}
 .seg button{white-space:nowrap;flex:1;border:0;background:none;border-radius:9px;padding:11px 8px;font-size:14px;font-weight:500;color:var(--muted);min-height:44px}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
-#viewSeg button[data-view=V][aria-pressed="true"]{background:var(--c-fun);color:#173E2C}
+#viewSeg button[data-view=V][aria-pressed="true"],#eSeg button[data-view=V][aria-pressed="true"]{background:var(--c-fun);color:#173E2C}
 .subseg,#viewSeg{margin-bottom:12px}
 
 .btn{border:0;border-radius:14px;padding:12px 16px;background:var(--accent);color:var(--accent-ink);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
@@ -136,7 +136,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none
 .lg{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:13.5px}
 .lg i{width:12px;height:12px;border-radius:3px;display:block;box-shadow:inset 0 0 0 1px rgba(23,62,44,.22)}
 .lg .p{color:var(--muted);font-size:12px;min-width:4ch;text-align:right}
-@media(max-width:520px){.donutwrap{grid-template-columns:1fr;justify-items:center}.donutwrap .legend{width:100%}#donut{width:190px}}
+@media(max-width:520px){.donutwrap{grid-template-columns:128px minmax(0,1fr);gap:10px;align-items:center}#donut{width:128px}.legend{gap:6px}.lg{font-size:12.5px;gap:6px}.lg .p{min-width:3.4ch;font-size:11.5px}#pgB .card{padding:14px}#pgB h2{margin-bottom:8px}.rule{gap:10px}}
 .rule{display:grid;gap:14px}
 .rl .t{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-bottom:5px;flex-wrap:wrap}
 .rtrk{position:relative;height:14px;background:var(--paper);border:1px solid var(--line);border-radius:99px}
@@ -213,6 +213,20 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 @media(max-width:520px){h1{font-size:24px}.kpi b{font-size:18px}.row.ov{grid-template-columns:minmax(0,1fr) 18px 104px 36px}.row.pf{grid-template-columns:minmax(0,1fr) 104px 58px}.row.pay{grid-template-columns:minmax(0,1fr) 104px 36px}.hero .big{font-size:38px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .seg button{flex:1 1 0;min-width:0}
+.pages{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pages::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:12px}
+.dots{display:flex;justify-content:center;gap:2px;padding:8px 0 4px}
+.dots button{width:24px;height:24px;min-height:0;padding:0;border:0;background:none;position:relative}
+.dots button::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--line)}
+.dots button.on::after{background:var(--accent)}
+@media(min-width:900px){.pages{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;overflow:visible}.dots{display:none}}
+.rows.ro{padding:6px 14px 10px;gap:0}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto 52px;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.line:first-child{border-top:0}
+.line .p{text-align:right;color:var(--muted);font-size:12.5px}.line .p.w{color:var(--warn);font-weight:600}
+.sheet.tall{height:92vh;max-width:640px}
+.gcard.acc:not(.open)>.rows.ro{display:none}
 </style>
 </head><body>
 <div class="wrap">
@@ -232,9 +246,9 @@ details.sec>summary:has(.hint)::after{margin-left:0}
       <button type="button" data-view="all" aria-pressed="true">Overview</button><button type="button" data-view="J" aria-pressed="false">Julian</button><button type="button" data-view="V" aria-pressed="false">Viv</button>
     </div>
     <div class="kpis" id="sum"></div>
-    <div class="grid">
-      <div class="stack" id="groups"></div>
-      <div class="col side">
+    <div class="pages" id="pages">
+      <div class="pg" id="pgA"><div class="stack" id="view"></div></div>
+      <div class="pg" id="pgB">
         <section class="card">
           <h2>Where the money goes</h2>
           <div class="donutwrap"><svg id="donut" viewBox="0 0 200 200" role="img" aria-label="Share of take-home by group"></svg><div class="legend" id="legend"></div></div>
@@ -242,10 +256,10 @@ details.sec>summary:has(.hint)::after{margin-left:0}
         <section class="card">
           <h2>Against a common rule of thumb</h2>
           <div class="rule" id="rule"></div>
-          <p class="hint" style="margin:10px 0 0">The 50/30/20 split is a rough guide, not a target. High rents often push needs above 50%.</p>
         </section>
       </div>
     </div>
+    <div class="dots" id="dots" role="group" aria-label="Page"><button type="button" class="on" aria-label="Figures"></button><button type="button" aria-label="Charts"></button></div>
   </section>
 
   <!-- ============ PAYDAY ============ -->
@@ -300,10 +314,22 @@ details.sec>summary:has(.hint)::after{margin-left:0}
   <button type="button" role="tab" id="tab-pp" aria-selected="false" aria-controls="p-pp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>House plan</button>
 </nav>
 
+<div class="overlay" id="editOv" hidden>
+  <div class="sheet tall" role="dialog" aria-modal="true" aria-label="Edit figures">
+    <div class="sheet-head"><h2>Edit figures</h2><button type="button" class="icon-btn" id="editClose" aria-label="Close">×</button></div>
+    <div class="sheet-body">
+      <div class="seg" id="eSeg" role="group" aria-label="Whose figures to edit">
+        <button type="button" data-view="all" aria-pressed="true">Overview</button><button type="button" data-view="J" aria-pressed="false">Julian</button><button type="button" data-view="V" aria-pressed="false">Viv</button>
+      </div>
+      <div class="stack" id="groups"></div>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="settingsOv" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">
     <div class="sheet-head"><h2>Settings</h2><button type="button" class="icon-btn" id="setClose" aria-label="Close">×</button></div>
     <div class="sheet-body">
+      <div class="sect"><button type="button" class="btn block" id="editOpen">Edit budget figures</button></div>
       <div class="sect"><h3><span>Take-home pay each month</span><span class="num" id="incTotal"></span></h3>
         <div class="two">
           <div class="f"><label for="incJ">Julian</label><div class="in"><i>£</i><input id="incJ" data-k="incJ" type="number" inputmode="decimal" step="10"></div></div>
@@ -340,7 +366,7 @@ const GROUPS=[
  {k:'fixed',n:'Fixed costs',h:'Rent, bills and groceries',col:'--c-fixed'},
  {k:'holiday',n:'Holiday pot',h:'Set aside each month for holidays',col:'--c-holiday'},
  {k:'fun',n:'Fun',h:'Shopping, dates and treats',col:'--c-fun'},
- {k:'invest',n:'Investing',h:'Monthly ISAs, LISAs and other savings',col:'--c-invest'}
+ {k:'invest',n:'Investing',h:'Stocks and LISA',col:'--c-invest'}
 ];
 const GKEYS=GROUPS.map(g=>g.k);
 const TOS=[['isaJ','Julian’s ISA'],['isaV','Viv’s ISA'],['lisaJ','Julian’s LISA'],['lisaV','Viv’s LISA'],['cash','Cash savings']];
@@ -372,12 +398,12 @@ function load(){return build(parseJ(readLS(KEY)));}
 const SKEY='household-budget-v2-saved';
 const snapOf=s=>JSON.stringify(Object.assign({},s,{sub:undefined}));
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} if(typeof schedulePush==='function') schedulePush(); updateSaveState();}
-let openG=null, VIEW='all';
-const xf=()=>VIEW==='all'?0:(VIEW==='J'?1:-1)*payCalc().send;
-const other=()=>VIEW==='J'?'Viv':'Julian';
-const xLab=()=>xf()>=0?'Sent to '+other():'Received from '+other();
+let openG=null, VIEW='all', EV='all', openM=null;
+const xf=(v=VIEW)=>v==='all'?0:(v==='J'?1:-1)*payCalc().send;
+const other=(v=VIEW)=>v==='J'?'Viv':'Julian';
+const xLab=(v=VIEW)=>xf(v)>=0?'Sent to '+other(v):'Received from '+other(v);
 const mis=i=>Math.abs(i.j+i.v-i.a)>.5;
-const vg=()=>VIEW==='J'?B.gJ:VIEW==='V'?B.gV:B.g, vinc=()=>VIEW==='J'?S.incJ:VIEW==='V'?S.incV:B.income;
+const vg=(v=VIEW)=>v==='J'?B.gJ:v==='V'?B.gV:B.g, vinc=(v=VIEW)=>v==='J'?S.incJ:v==='V'?S.incV:B.income;
 let S=load(), B=null, R=null;
 let savedSnap=(()=>{const o=parseJ(readLS(SKEY));return o?snapOf(build(o)):null;})();
 function updateSaveState(){
@@ -405,14 +431,14 @@ function calc(){
 }
 
 /* ---------------- budget editing ---------------- */
-function updateXfer(){ const l=$('#xl'), v=$('#xv'); if(!l||!v) return; l.textContent=xLab(); v.textContent=gbp(Math.abs(xf()))+' /mo'; }
+function updateXfer(){ const l=$('#xl'), v=$('#xv'); if(!l||!v) return; l.textContent=xLab(EV); v.textContent=gbp(Math.abs(xf(EV)))+' /mo'; }
 function wInfo(it){return mis(it)?`Julian ${gbp(it.j)} + Viv ${gbp(it.v)} = ${gbp(it.j+it.v)}, but the overview says ${gbp(it.a)}`:'';}
-function pctTxt(it){const x=VIEW==='J'?it.j:it.v; return (mis(it)?'⚠ ':'')+(it.a>0?pc(x/it.a):'–');}
+function pctTxt(it){const x=EV==='J'?it.j:it.v; return (mis(it)?'⚠ ':'')+(it.a>0?pc(x/it.a):'–');}
 function rowHTML(it){
   const e=esc(it.id), nm=`<input class="nm" type="text" value="${esc(it.n)}" data-id="${e}" data-f="n" aria-label="Name of this line">`;
-  if(VIEW==='all') return `<div class="row ov" data-row="${e}">${nm}<span class="wn" data-w="${e}" title="${esc(wInfo(it))}">${mis(it)?'⚠':''}</span><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${it.a}" data-id="${e}" data-f="a" aria-label="${esc(it.n)} per month"></label><button type="button" class="x" data-del="${e}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
-  const f=VIEW==='J'?'j':'v';
-  return `<div class="row pf" data-row="${e}">${nm}<label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${it[f]}" data-id="${e}" data-f="${f}" aria-label="${esc(it.n)}, ${VIEW==='J'?'Julian':'Viv'} per month"></label><span class="pct${mis(it)?' w':''}" data-pct="${e}" title="${esc(wInfo(it))}">${pctTxt(it)}</span></div>`;
+  if(EV==='all') return `<div class="row ov" data-row="${e}">${nm}<span class="wn" data-w="${e}" title="${esc(wInfo(it))}">${mis(it)?'⚠':''}</span><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${it.a}" data-id="${e}" data-f="a" aria-label="${esc(it.n)} per month"></label><button type="button" class="x" data-del="${e}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
+  const f=EV==='J'?'j':'v';
+  return `<div class="row pf" data-row="${e}">${nm}<label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${it[f]}" data-id="${e}" data-f="${f}" aria-label="${esc(it.n)}, ${EV==='J'?'Julian':'Viv'} per month"></label><span class="pct${mis(it)?' w':''}" data-pct="${e}" title="${esc(wInfo(it))}">${pctTxt(it)}</span></div>`;
 }
 function updateRows(){
   S.items.forEach(it=>{
@@ -424,7 +450,7 @@ function renderGroups(){
   $('#groups').innerHTML=GROUPS.map(g=>`<section class="gcard acc${openG===g.k?' open':''}" data-g="${g.k}" style="--gc:var(${g.col})" aria-label="${g.n}">
     <header tabindex="0" role="button" aria-expanded="${openG===g.k}"><span class="dot"></span><div class="gn"><b>${g.n}</b><span>${g.h}</span></div><div class="gt"><b class="num" id="gt-${g.k}"></b><span id="gs-${g.k}"></span></div></header>
     <div class="rows" id="rows-${g.k}">${S.items.filter(i=>i.g===g.k).map(rowHTML).join('')}</div>
-    ${VIEW==='all'?`<button type="button" class="add" data-add="${g.k}">+ Add a line</button>`:''}</section>`).join('')+(VIEW==='all'?'':`<section class="gcard xfer" style="--gc:var(--c-xfer)" aria-label="Money moved between you"><header><span class="dot"></span><div class="gn"><b id="xl"></b><span>From the Payday routine, change it there</span></div><div class="gt"><b class="num" id="xv"></b></div></header></section>`);
+    ${EV==='all'?`<button type="button" class="add" data-add="${g.k}">+ Add a line</button>`:''}</section>`).join('')+(EV==='all'?'':`<section class="gcard xfer" style="--gc:var(--c-xfer)" aria-label="Money moved between you"><header><span class="dot"></span><div class="gn"><b id="xl"></b><span>From the Payday routine, change it there</span></div><div class="gt"><b class="num" id="xv"></b></div></header></section>`);
   updateXfer();
 }
 $('#groups').addEventListener('input',e=>{
@@ -456,7 +482,9 @@ $('#groups').addEventListener('click',e=>{
   }
 });
 $('#viewSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(!b) return; VIEW=b.dataset.view;
-  document.querySelectorAll('#viewSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); renderGroups(); refresh(); });
+  document.querySelectorAll('#viewSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); refresh(); });
+$('#eSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(!b) return; EV=b.dataset.view;
+  document.querySelectorAll('#eSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); renderGroups(); refresh(); });
 let toastT=null;
 function toast(msg,label,fn){
   const t=$('#toast'); t.textContent=''; const s=document.createElement('span'); s.textContent=msg; t.appendChild(s);
@@ -501,6 +529,22 @@ $('#setClose').addEventListener('click',closeSet);
 setOv.addEventListener('click',e=>{ if(e.target===setOv) closeSet(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!setOv.hidden) closeSet(); });
 document.addEventListener('click',e=>{ if(e.target.closest('[data-open-set]')) openSet(); });
+const editOv=$('#editOv');
+function openEdit(){ setOv.hidden=true; EV=VIEW; openG=openG||'fixed';
+  document.querySelectorAll('#eSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.view===EV)));
+  renderGroups(); refresh(); editOv.hidden=false; $('#editClose').focus(); }
+function closeEdit(){ editOv.hidden=true; refresh(); gear.focus(); }
+$('#editOpen').addEventListener('click',openEdit);
+$('#editClose').addEventListener('click',closeEdit);
+editOv.addEventListener('click',e=>{ if(e.target===editOv) closeEdit(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!editOv.hidden) closeEdit(); });
+/* swipe pages + dots */
+const pagesEl=$('#pages'), dotEls=document.querySelectorAll('#dots button');
+function fitPages(){ const i=Math.round(pagesEl.scrollLeft/(pagesEl.clientWidth||1)); pagesEl.style.height=window.matchMedia('(min-width:900px)').matches?'':(pagesEl.children[i]?pagesEl.children[i].offsetHeight+'px':''); }
+function setDots(){ fitPages(); const w=pagesEl.clientWidth||1, i=Math.round(pagesEl.scrollLeft/w); dotEls.forEach((d,k)=>{ d.classList.toggle('on',k===i); d.setAttribute('aria-current',k===i?'true':'false'); }); }
+pagesEl.addEventListener('scroll',setDots,{passive:true});
+dotEls.forEach((d,k)=>d.addEventListener('click',()=>pagesEl.scrollTo({left:k*pagesEl.clientWidth,behavior:'smooth'})));
+setDots(); if('ResizeObserver' in window){ const ro=new ResizeObserver(fitPages); ro.observe($('#pgA')); ro.observe($('#pgB')); } window.addEventListener('resize',fitPages);
 /* ---------------- tabs ---------------- */
 let TAB='budget';
 const TITLES={budget:'This month’s budget',pay:'Payday',pp:'House plan'};
@@ -533,14 +577,28 @@ function renderSummary(){
   $('#incTotal').textContent=gbp(B.income);
 }
 function renderGroupTotals(){
-  const G=vg();
+  const G=vg(EV);
   for(const g of GROUPS){
-    $('#gt-'+g.k).textContent=gbp(G[g.k])+' /mo';
+    const t=$('#gt-'+g.k); if(!t) continue;
+    t.textContent=gbp(G[g.k])+' /mo';
     const bad=S.items.some(i=>i.g===g.k&&mis(i));
     $('#gs-'+g.k).classList.toggle('w',bad);
-    $('#gs-'+g.k).textContent=VIEW==='all'?(bad?'⚠ Julian and Viv don’t add up':''):((B.g[g.k]>0?pc(G[g.k]/B.g[g.k])+' of overview':'')+(bad?' ⚠':''));
+    $('#gs-'+g.k).textContent=EV==='all'?(bad?'⚠ Julian and Viv don’t add up':''):((B.g[g.k]>0?pc(G[g.k]/B.g[g.k])+' of overview':'')+(bad?' ⚠':''));
   }
 }
+/* read-only main view */
+function renderView(){
+  const G=vg(), x=xf(), prof=VIEW!=='all', f=VIEW==='J'?'j':'v';
+  $('#view').innerHTML=GROUPS.map(g=>{
+    const bad=S.items.some(i=>i.g===g.k&&mis(i));
+    const note=prof?((B.g[g.k]>0?pc(G[g.k]/B.g[g.k])+' of overview':'')+(bad?' ⚠':'')):(bad?'⚠ Julian and Viv don’t add up':'');
+    const lines=S.items.filter(i=>i.g===g.k&&(prof?i[f]>0:true)).map(i=>`<div class="line"><span>${esc(i.n)}</span><b class="num">${gbp(prof?i[f]:i.a)}</b><span class="p${mis(i)?' w':''}">${prof?(i.a>0?pc(i[f]/i.a):''):(mis(i)?'⚠':'')}</span></div>`).join('')||'<div class="line"><span class="hint">Nothing here yet</span></div>';
+    return `<section class="gcard acc${openM===g.k?' open':''}" data-g="${g.k}" style="--gc:var(${g.col})"><header tabindex="0" role="button" aria-expanded="${openM===g.k}"><span class="dot"></span><div class="gn"><b>${g.n}</b><span>${g.h}</span></div><div class="gt"><b class="num">${gbp(G[g.k])} /mo</b><span${bad?' class="w"':''}>${note}</span></div></header><div class="rows ro">${lines}</div></section>`;
+  }).join('')+(prof?`<section class="gcard xfer" style="--gc:var(--c-xfer)"><header><span class="dot"></span><div class="gn"><b>${xLab()}</b><span>From the Payday routine</span></div><div class="gt"><b class="num">${gbp(Math.abs(x))} /mo</b></div></header></section>`:'');
+}
+function toggleM(k){ openM=openM===k?null:k; document.querySelectorAll('#view .gcard.acc').forEach(c=>{const o=c.dataset.g===openM; c.classList.toggle('open',o); c.firstElementChild.setAttribute('aria-expanded',String(o));}); }
+$('#view').addEventListener('click',e=>{ const h=e.target.closest('.gcard.acc>header'); if(h) toggleM(h.parentElement.dataset.g); });
+$('#view').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.gcard>header')){ e.preventDefault(); toggleM(e.target.parentElement.dataset.g); } });
 function renderDonut(){
   const {G,out,inn,inc,pl,lf}=viewNums();
   const C=2*Math.PI*70, tot=Math.max(inc,pl,1);
@@ -745,7 +803,7 @@ document.querySelectorAll('#p-pp details').forEach(d=>d.addEventListener('toggle
 $('#ppCalc').addEventListener('click',()=>{ ppDone=true; $('#ppOut').hidden=false; $('#ppIn').open=false; document.querySelectorAll('#ppOut details').forEach(d=>d.open=false); document.querySelector('#ppOut details').open=true; renderPP(); $('#ppOut').scrollIntoView({block:'start',behavior:'smooth'}); });
 
 function refresh(){
-  calc(); renderSummary(); renderGroupTotals(); renderDonut(); renderRule(); renderPay(); updateSaveState();
+  calc(); renderSummary(); renderView(); renderGroupTotals(); renderDonut(); renderRule(); renderPay(); updateSaveState();
 }
 
 /* ---------------- sync (Supabase, household code) ---------------- */

@@ -242,7 +242,7 @@ details.sec>summary:has(.hint)::after{margin-left:0}
   <!-- ============ BUDGET ============ -->
   <section id="p-budget" role="tabpanel" aria-labelledby="tab-budget">
     <div class="seg" id="viewSeg" role="group" aria-label="Whose expenses to show">
-      <button type="button" data-view="all" aria-pressed="true">Overview</button><button type="button" data-view="J" aria-pressed="false">Julian</button><button type="button" data-view="V" aria-pressed="false">Viv</button>
+      <button type="button" data-view="all" aria-pressed="true">Combined</button><button type="button" data-view="J" aria-pressed="false">Julian</button><button type="button" data-view="V" aria-pressed="false">Viv</button>
     </div>
     <div class="pages" id="pages">
       <div class="pg" id="pgA"><div class="kpis" id="sum"></div><div class="stack" id="view"></div></div>
@@ -318,7 +318,7 @@ details.sec>summary:has(.hint)::after{margin-left:0}
     <div class="sheet-head"><h2>Edit figures</h2><button type="button" class="icon-btn" id="editClose" aria-label="Close">×</button></div>
     <div class="sheet-body">
       <div class="seg" id="eSeg" role="group" aria-label="Whose figures to edit">
-        <button type="button" data-view="all" aria-pressed="true">Overview</button><button type="button" data-view="J" aria-pressed="false">Julian</button><button type="button" data-view="V" aria-pressed="false">Viv</button>
+        <button type="button" data-view="all" aria-pressed="true">Combined</button><button type="button" data-view="J" aria-pressed="false">Julian</button><button type="button" data-view="V" aria-pressed="false">Viv</button>
       </div>
       <div class="stack" id="groups"></div>
     </div>
@@ -431,7 +431,7 @@ function calc(){
 
 /* ---------------- budget editing ---------------- */
 function updateXfer(){ const l=$('#xl'), v=$('#xv'); if(!l||!v) return; l.textContent=xLab(EV); v.textContent=gbp(Math.abs(xf(EV)))+' /mo'; }
-function wInfo(it){return mis(it)?`Julian ${gbp(it.j)} + Viv ${gbp(it.v)} = ${gbp(it.j+it.v)}, but the overview says ${gbp(it.a)}`:'';}
+function wInfo(it){return mis(it)?`Julian ${gbp(it.j)} + Viv ${gbp(it.v)} = ${gbp(it.j+it.v)}, but the combined figure says ${gbp(it.a)}`:'';}
 function pctTxt(it){const x=EV==='J'?it.j:it.v; return (mis(it)?'⚠ ':'')+(it.a>0?pc(x/it.a):'–');}
 function rowHTML(it){
   const e=esc(it.id), nm=`<input class="nm" type="text" value="${esc(it.n)}" data-id="${e}" data-f="n" aria-label="Name of this line">`;
@@ -544,7 +544,7 @@ pagesEl.addEventListener('scroll',setDots,{passive:true});
 dotEls.forEach((d,k)=>d.addEventListener('click',()=>pagesEl.scrollTo({left:k*pagesEl.clientWidth,behavior:'smooth'})));
 setDots();
 function placeDots(){ document.documentElement.style.setProperty('--tb',document.querySelector('.tabbar').offsetHeight+'px'); }
-placeDots(); window.addEventListener('resize',placeDots);
+placeDots(); window.addEventListener('resize',placeDots); window.addEventListener('load',placeDots); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(placeDots); if('ResizeObserver' in window) new ResizeObserver(placeDots).observe(document.querySelector('.tabbar'));
 /* ---------------- tabs ---------------- */
 let TAB='budget';
 const TITLES={budget:'This month’s budget',pay:'Payday routine',pp:'House plan'};
@@ -571,7 +571,7 @@ function viewNums(){
 }
 function renderSummary(){
   const n=viewNums();
-  $('#sum').innerHTML=`<button type="button" class="kpi" data-open-set title="Change take-home pay"><span>Take-home</span><b class="num">${gbp(n.inc)}</b>${n.inn>0?`<small>incl. ${gbp(n.inn)} from ${other()}</small>`:''}</button><div class="kpi"><span>Planned</span><b class="num">${gbp(n.pl)}</b></div><div class="kpi"><span>Left over</span><b class="num${n.lf<-10?' neg':''}">${gbp(n.lf)}</b></div>`;
+  $('#sum').innerHTML=`<button type="button" class="kpi" data-open-set title="Change take-home pay"><span>Take-home</span><b class="num">${gbp(n.inc)}</b>${n.inn>0?`<small>incl. extra ${gbp(n.inn)}</small>`:''}</button><div class="kpi"><span>Budgeted</span><b class="num">${gbp(n.pl)}</b></div><div class="kpi"><span>Left over</span><b class="num${n.lf<-10?' neg':''}">${gbp(n.lf)}</b></div>`;
   $('#incTotal').textContent=gbp(B.income);
 }
 function renderGroupTotals(){
@@ -581,7 +581,7 @@ function renderGroupTotals(){
     t.textContent=gbp(G[g.k])+' /mo';
     const bad=S.items.some(i=>i.g===g.k&&mis(i));
     $('#gs-'+g.k).classList.toggle('w',bad);
-    $('#gs-'+g.k).textContent=EV==='all'?(bad?'⚠ Julian and Viv don’t add up':''):((B.g[g.k]>0?pc(G[g.k]/B.g[g.k])+' of overview':'')+(bad?' ⚠':''));
+    $('#gs-'+g.k).textContent=EV==='all'?(bad?'⚠ Julian and Viv don’t add up':''):((B.g[g.k]>0?pc(G[g.k]/B.g[g.k])+' of combined':'')+(bad?' ⚠':''));
   }
 }
 /* read-only main view */
@@ -589,7 +589,7 @@ function renderView(){
   const G=vg(), x=xf(), prof=VIEW!=='all', f=VIEW==='J'?'j':'v';
   $('#view').innerHTML=GROUPS.map(g=>{
     const bad=S.items.some(i=>i.g===g.k&&mis(i));
-    const note=prof?((B.g[g.k]>0?pc(G[g.k]/B.g[g.k])+' of overview':'')+(bad?' ⚠':'')):(bad?'⚠ Julian and Viv don’t add up':'');
+    const note=prof?((B.g[g.k]>0?pc(G[g.k]/B.g[g.k])+' of combined':'')+(bad?' ⚠':'')):(bad?'⚠ Julian and Viv don’t add up':'');
     const lines=S.items.filter(i=>i.g===g.k&&(prof?i[f]>0:true)).map(i=>`<div class="line"><span>${esc(i.n)}</span><b class="num">${gbp(prof?i[f]:i.a)}</b><span class="p${mis(i)?' w':''}">${prof?(i.a>0?pc(i[f]/i.a):''):(mis(i)?'⚠':'')}</span></div>`).join('')||'<div class="line"><span class="hint">Nothing here yet</span></div>';
     return `<section class="gcard acc${openM===g.k?' open':''}" data-g="${g.k}" style="--gc:var(${g.col})"><header tabindex="0" role="button" aria-expanded="${openM===g.k}"><span class="dot"></span><div class="gn"><b>${g.n}</b><span>${g.h}</span></div><div class="gt"><b class="num">${gbp(G[g.k])} /mo</b><span${bad?' class="w"':''}>${note}</span></div></header><div class="rows ro">${lines}</div></section>`;
   }).join('')+(prof?`<section class="gcard xfer" style="--gc:var(--c-xfer)"><header><span class="dot"></span><div class="gn"><b>${xLab()}</b><span>From the Payday routine</span></div><div class="gt"><b class="num">${gbp(Math.abs(x))} /mo</b></div></header></section>`:'');
@@ -608,7 +608,7 @@ function renderDonut(){
     svg+=`<circle cx="100" cy="100" r="70" fill="none" stroke="${q.c}" stroke-width="26" stroke-dasharray="${(len-gap).toFixed(2)} ${(C-len+gap).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"><title>${q.n}: ${gbp(q.v)}</title></circle>`;
     off+=len;
   }
-  svg+=`</g><text x="100" y="97" text-anchor="middle" fill="var(--ink)" style="font:700 20px var(--display)">${gbp(pl)}</text><text x="100" y="116" text-anchor="middle" fill="var(--muted)" style="font:12px var(--body)">planned of ${gbp(inc)}</text>`;
+  svg+=`</g><text x="100" y="97" text-anchor="middle" fill="var(--ink)" style="font:700 20px var(--display)">${gbp(pl)}</text><text x="100" y="116" text-anchor="middle" fill="var(--muted)" style="font:12px var(--body)">budgeted of ${gbp(inc)}</text>`;
   $('#donut').innerHTML=svg;
   $('#legend').innerHTML=parts.map(q=>`<div class="lg"><i style="background:${q.c}"></i><span>${q.n}</span><b class="num">${gbp(q.v)}</b><span class="p">${pc(q.v/inc)}</span></div>`).join('')+
     (inn>0?`<div class="lg"><i style="background:var(--card);border:1.5px dashed var(--muted)"></i><span>${xLab()} (added to take-home)</span><b class="num">+${gbp(inn)}</b><span class="p">${pc(inn/inc)}</span></div>`:'')+

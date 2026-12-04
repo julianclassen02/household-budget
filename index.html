@@ -216,8 +216,11 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .pages{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .pages::-webkit-scrollbar{display:none}
 #pgA .kpis{margin-bottom:0}
-.pg{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:12px}
-.dots{display:flex;justify-content:center;gap:2px;padding:8px 0 4px}
+.pg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:12px}
+.dots{display:flex;justify-content:center;gap:2px;position:fixed;left:0;right:0;bottom:calc(var(--tb,72px) + 4px);z-index:24;pointer-events:none}
+.dots[hidden]{display:none}
+.dots button{pointer-events:auto}
+#p-budget{padding-bottom:30px}
 .dots button{width:24px;height:24px;min-height:0;padding:0;border:0;background:none;position:relative}
 .dots button::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--line)}
 .dots button.on::after{background:var(--accent)}
@@ -536,11 +539,12 @@ editOv.addEventListener('click',e=>{ if(e.target===editOv) closeEdit(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!editOv.hidden) closeEdit(); });
 /* swipe pages + dots */
 const pagesEl=$('#pages'), dotEls=document.querySelectorAll('#dots button');
-function fitPages(){ const i=Math.round(pagesEl.scrollLeft/(pagesEl.clientWidth||1)); pagesEl.style.height=window.matchMedia('(min-width:900px)').matches?'':(pagesEl.children[i]?pagesEl.children[i].offsetHeight+'px':''); }
-function setDots(){ fitPages(); const w=pagesEl.clientWidth||1, i=Math.round(pagesEl.scrollLeft/w); dotEls.forEach((d,k)=>{ d.classList.toggle('on',k===i); d.setAttribute('aria-current',k===i?'true':'false'); }); }
+function setDots(){ const w=pagesEl.clientWidth||1, i=Math.round(pagesEl.scrollLeft/w); dotEls.forEach((d,k)=>{ d.classList.toggle('on',k===i); d.setAttribute('aria-current',k===i?'true':'false'); }); }
 pagesEl.addEventListener('scroll',setDots,{passive:true});
 dotEls.forEach((d,k)=>d.addEventListener('click',()=>pagesEl.scrollTo({left:k*pagesEl.clientWidth,behavior:'smooth'})));
-setDots(); if('ResizeObserver' in window){ const ro=new ResizeObserver(fitPages); ro.observe($('#pgA')); ro.observe($('#pgB')); } window.addEventListener('resize',fitPages);
+setDots();
+function placeDots(){ document.documentElement.style.setProperty('--tb',document.querySelector('.tabbar').offsetHeight+'px'); }
+placeDots(); window.addEventListener('resize',placeDots);
 /* ---------------- tabs ---------------- */
 let TAB='budget';
 const TITLES={budget:'This month’s budget',pay:'Payday routine',pp:'House plan'};
@@ -550,6 +554,7 @@ function setTab(name){
   for(const k in map) $('#'+map[k]).hidden=k!==name;
   ['budget','pp','pay'].forEach(k=>$('#tab-'+k).setAttribute('aria-selected',String(k===name)));
   $('#ttl').textContent=TITLES[name];
+  $('#dots').hidden=name!=='budget';
   window.scrollTo(0,0);
   if(name==='pp'&&PPR&&$('#ppCh').open) ppChart(PPR);
 }

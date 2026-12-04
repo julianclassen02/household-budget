@@ -66,6 +66,9 @@ button{cursor:pointer;touch-action:manipulation}
 .btn.block{width:100%}
 .btn:hover{opacity:.92}
 .row-actions{display:flex;gap:8px;flex-wrap:wrap}
+.row-actions.wide{display:grid;grid-template-columns:1fr 1fr;width:100%}
+.row-actions.wide .btn{width:100%;justify-content:center;text-align:center}
+.appver{text-align:center;color:var(--muted);font-size:12.5px;padding:4px 0 2px}
 
 /* surfaces */
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);min-width:0}
@@ -217,9 +220,8 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .pages::-webkit-scrollbar{display:none}
 #pgA .kpis{margin-bottom:0}
 .pg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:12px}
-.dots{display:flex;justify-content:center;gap:2px;position:fixed;left:0;right:0;bottom:calc(var(--tb,72px) + 4px);z-index:24;pointer-events:none}
+.dots{display:flex;justify-content:center;gap:2px;padding:6px 0 0}
 .dots[hidden]{display:none}
-.dots button{pointer-events:auto}
 #p-budget{padding-bottom:30px}
 .dots button{width:24px;height:24px;min-height:0;padding:0;border:0;background:none;position:relative}
 .dots button::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--line)}
@@ -335,25 +337,22 @@ details.sec>summary:has(.hint)::after{margin-left:0}
           <div class="f"><label for="incV">Viv</label><div class="in"><i>£</i><input id="incV" data-k="incV" type="number" inputmode="decimal" step="10"></div></div>
         </div>
       </div>
-      <div class="sect" id="syncSect"><h3><span>Sync with Viv</span><span id="syncState" class="hint"></span></h3>
+      <div class="sect" id="syncSect"><h3><span>Status</span><span id="syncState" class="hint"></span></h3>
         <div id="syncOff">
           <p class="hint" style="margin:0 0 10px">Use the same household code on both phones. Anyone with the code can see and change your figures, so make it long and don't share it.</p>
           <div class="f"><label for="syncCode">Household code (8+ characters)</label><div class="in"><input id="syncCode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
           <div class="row-actions" style="margin-top:10px"><button type="button" class="btn" id="syncConnect">Connect</button></div>
         </div>
         <div id="syncOn" hidden>
-          <div class="row-actions"><button type="button" class="btn" id="syncNow">Sync now</button><button type="button" class="btn ghost" id="syncOut">Disconnect</button></div>
+          <div class="row-actions wide"><button type="button" class="btn" id="syncNow">Sync now</button><button type="button" class="btn ghost" id="syncOut">Disconnect</button></div>
         </div>
-      </div>
-      <div class="sect"><h3><span>Import figures</span></h3>
-        <textarea id="impTxt" rows="3" placeholder="Paste figures copied from another device" aria-label="Figures to import"></textarea>
-        <div class="row-actions" style="margin-top:10px"><button type="button" class="btn ghost" id="impGo">Load figures</button></div>
       </div>
       <div class="sect">
         <div class="row-actions"><button type="button" class="btn" id="save">Save</button><button type="button" class="btn ghost" id="export">Copy figures</button></div>
         <textarea id="exportTxt" readonly rows="5" hidden aria-label="Your figures"></textarea>
         <div class="hint" id="exportMsg"></div>
       </div>
+      <div class="appver" id="appVer"></div>
     </div>
   </div>
 </div>
@@ -543,8 +542,6 @@ function setDots(){ const w=pagesEl.clientWidth||1, i=Math.round(pagesEl.scrollL
 pagesEl.addEventListener('scroll',setDots,{passive:true});
 dotEls.forEach((d,k)=>d.addEventListener('click',()=>pagesEl.scrollTo({left:k*pagesEl.clientWidth,behavior:'smooth'})));
 setDots();
-function placeDots(){ document.documentElement.style.setProperty('--tb',document.querySelector('.tabbar').offsetHeight+'px'); }
-placeDots(); window.addEventListener('resize',placeDots); window.addEventListener('load',placeDots); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(placeDots); if('ResizeObserver' in window) new ResizeObserver(placeDots).observe(document.querySelector('.tabbar'));
 /* ---------------- tabs ---------------- */
 let TAB='budget';
 const TITLES={budget:'This month’s budget',pay:'Payday routine',pp:'House plan'};
@@ -805,6 +802,8 @@ function refresh(){
 }
 
 /* ---------------- sync (Supabase, household code) ---------------- */
+const APP_VERSION='1.1', APP_DATE='4 Dec 2026';
+$('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());
 function syStore(){ try{ if(SY.code) localStorage.setItem(SYKEY,JSON.stringify({code:SY.code,rev:SY.rev})); else localStorage.removeItem(SYKEY); }catch(e){} }
@@ -857,12 +856,6 @@ $('#syncConnect').addEventListener('click',async()=>{
 });
 $('#syncNow').addEventListener('click',()=>syncPull(false));
 $('#syncOut').addEventListener('click',()=>{ SY.code=''; SY.rev=0; SY.dirty=false; clearTimeout(SY.timer); syStore(); syUI(); updateSaveState(); toast('Disconnected. Figures stay on this phone'); });
-$('#impGo').addEventListener('click',()=>{
-  const o=parseJ($('#impTxt').value.trim());
-  if(!o||typeof o!=='object'||!Array.isArray(o.items)){ toast('That does not look like saved figures'); return; }
-  S=build(o); save(); renderGroups(); renderPayRows(); syncInputs(); refresh(); if(ppDone) renderPP();
-  $('#impTxt').value=''; toast('Figures loaded');
-});
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&SY.code) syncPull(false); });
 window.addEventListener('online',()=>{ if(SY.code) (SY.dirty?syncPushNow(false):syncPull(false)); });
 renderGroups(); renderPayRows(); syncInputs(); refresh(); setTab('budget'); syUI(); if(SY.code){ syMsg('Syncing…'); syncPull(true); }

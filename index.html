@@ -139,7 +139,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none
 #donut .sl:focus-visible{stroke:var(--accent)}
 #donut text{pointer-events:none}
 @media(max-width:520px){
-#donut{width:min(100%,clamp(120px,calc(100dvh - 575px),340px))}
+#donut{width:min(100%,var(--dn,200px))}
 #pgB .card{padding:12px 14px}#pgB h2{margin-bottom:6px}.rule{gap:9px}
 }
 .rule{display:grid;gap:14px}
@@ -225,6 +225,9 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .dots{display:flex;justify-content:center;gap:2px;padding:6px 0 0}
 .dots[hidden]{display:none}
 #p-budget{padding-bottom:30px}
+body.fitb{padding-bottom:0}
+body.fitb #p-budget{padding-bottom:0}
+html{overscroll-behavior-y:none}
 .dots button{width:24px;height:24px;min-height:0;padding:0;border:0;background:none;position:relative}
 .dots button::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--line)}
 .dots button.on::after{background:var(--accent)}
@@ -544,6 +547,24 @@ function setDots(){ const w=pagesEl.clientWidth||1, i=Math.round(pagesEl.scrollL
 pagesEl.addEventListener('scroll',setDots,{passive:true});
 dotEls.forEach((d,k)=>d.addEventListener('click',()=>pagesEl.scrollTo({left:k*pagesEl.clientWidth,behavior:'smooth'})));
 setDots();
+let fitRaf=0;
+function fitBudget(){
+  const b=document.body, d=$('#donut'), dots=$('#dots'), tbar=document.querySelector('.tabbar');
+  if(TAB!=='budget'||window.innerWidth>520){ b.classList.remove('fitb'); return; }
+  b.classList.add('fitb');
+  const tb=tbar.getBoundingClientRect().top, maxW=d.parentElement.clientWidth;
+  for(let k=0;k<4;k++){
+    const dn=d.getBoundingClientRect().width, slack=tb-8-dots.offsetHeight-($('#pgB').getBoundingClientRect().bottom);
+    const nd=Math.round(Math.max(110,Math.min(maxW,dn+slack)));
+    if(nd===Math.round(dn)) break;
+    document.documentElement.style.setProperty('--dn',nd+'px');
+  }
+  b.classList.toggle('fitb',dots.getBoundingClientRect().bottom<=tb);
+}
+function queueFit(){ cancelAnimationFrame(fitRaf); fitRaf=requestAnimationFrame(fitBudget); }
+window.addEventListener('resize',queueFit); window.addEventListener('load',queueFit);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(queueFit);
+if('ResizeObserver' in window){ new ResizeObserver(queueFit).observe($('#pgA')); new ResizeObserver(queueFit).observe(document.querySelector('.tabbar')); }
 /* ---------------- tabs ---------------- */
 let TAB='budget';
 const TITLES={budget:'This month’s budget',pay:'Payday routine',pp:'House plan'};
@@ -554,6 +575,7 @@ function setTab(name){
   ['budget','pp','pay'].forEach(k=>$('#tab-'+k).setAttribute('aria-selected',String(k===name)));
   $('#ttl').textContent=TITLES[name];
   $('#dots').hidden=name!=='budget';
+  if(typeof queueFit==='function') queueFit();
   window.scrollTo(0,0);
   if(name==='pp'&&PPR&&$('#ppCh').open) ppChart(PPR);
 }
@@ -804,11 +826,11 @@ document.querySelectorAll('#p-pp details').forEach(d=>d.addEventListener('toggle
 $('#ppCalc').addEventListener('click',()=>{ ppDone=true; $('#ppOut').hidden=false; $('#ppIn').open=false; document.querySelectorAll('#ppOut details').forEach(d=>d.open=false); document.querySelector('#ppOut details').open=true; renderPP(); $('#ppOut').scrollIntoView({block:'start',behavior:'smooth'}); });
 
 function refresh(){
-  calc(); renderSummary(); renderView(); renderGroupTotals(); renderDonut(); renderRule(); renderPay(); updateSaveState();
+  calc(); renderSummary(); renderView(); if(typeof queueFit==='function') queueFit(); renderGroupTotals(); renderDonut(); renderRule(); renderPay(); updateSaveState();
 }
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='1.3', APP_DATE='5 Dec 2026';
+const APP_VERSION='1.4', APP_DATE='5 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

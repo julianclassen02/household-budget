@@ -238,6 +238,7 @@ html{overscroll-behavior-y:none}
 .line .p{text-align:right;color:var(--muted);font-size:12.5px}.line .p.w{color:var(--warn);font-weight:600}
 .sheet.tall{height:92vh;max-width:640px}
 .gcard.acc:not(.open)>.rows.ro{display:none}
+.ppcalc{display:grid;gap:8px;margin-bottom:12px}.ppcalc .hint{margin:0;text-align:center}
 </style>
 </head><body>
 <div class="wrap">
@@ -291,17 +292,11 @@ html{overscroll-behavior-y:none}
 
   <!-- ============ HOUSE PLAN ============ -->
   <section id="p-pp" role="tabpanel" aria-labelledby="tab-pp" hidden>
-    <details class="sec" id="ppIn" open>
-      <summary>Salaries and bonuses<span class="hint">Gross per year</span></summary>
-      <div class="ppb">
-        <div id="ppYears"></div>
-        <button type="button" class="btn block" id="ppCalc" style="margin-top:8px">Calculate</button>
-      </div>
-    </details>
+    <div class="ppcalc"><button type="button" class="btn block" id="ppCalc">Calculate</button><p class="hint">Change salaries and bonuses in Settings.</p></div>
     <div id="ppOut" hidden>
       <div class="hero" id="ppHero"></div>
       <details class="sec"><summary>Contribution details over time</summary><div class="ppb"><div class="legend2" id="ppLeg"></div><div id="ppBars"></div></div></details>
-      <details class="sec"><summary>Where the money ends up by April 2030</summary><div class="ppb"><div class="facts" id="ppEnd"></div></div></details>
+      <details class="sec"><summary>Where the money ends up</summary><div class="ppb"><div class="facts" id="ppEnd"></div></div></details>
       <details class="sec" id="ppCh"><summary>Growth chart</summary><div class="ppb"><div class="legend2" id="ppChL"></div><div class="chart" id="ppChart" role="img"></div></div></details>
       <details class="sec" id="ppPr"><summary>10% vs 15% deposit</summary><div class="ppb"><div class="ppcmp" id="ppPrice"></div></div></details>
     </div>
@@ -325,11 +320,17 @@ html{overscroll-behavior-y:none}
     </div>
   </div>
 </div>
+<div class="overlay" id="ppEditOv" hidden>
+  <div class="sheet tall" role="dialog" aria-modal="true" aria-label="Salaries and bonuses">
+    <div class="sheet-head"><h2>Salaries and bonuses</h2><button type="button" class="icon-btn" id="ppEditClose" aria-label="Close">×</button></div>
+    <div class="sheet-body"><p class="hint" style="margin:0">Gross per year. Press Calculate on the House plan page to update the results.</p><div id="ppYears"></div></div>
+  </div>
+</div>
 <div class="overlay" id="settingsOv" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">
     <div class="sheet-head"><h2>Settings</h2><button type="button" class="icon-btn" id="setClose" aria-label="Close">×</button></div>
     <div class="sheet-body">
-      <div class="sect"><button type="button" class="btn block" id="editOpen">Edit budget figures</button></div>
+      <div class="sect"><button type="button" class="btn block" id="editOpen">Edit budget figures</button><button type="button" class="btn block" id="ppEditOpen" style="margin-top:8px">Edit salaries and bonuses</button></div>
       <div class="sect"><h3><span>Take-home pay each month</span><span class="num" id="incTotal"></span></h3>
         <div class="two">
           <div class="f"><label for="incJ">Julian</label><div class="in"><i>£</i><input id="incJ" data-k="incJ" type="number" inputmode="decimal" step="10"></div></div>
@@ -532,6 +533,13 @@ function openEdit(){ setOv.hidden=true; EV=VIEW; openG=openG||'fixed';
   renderGroups(); refresh(); editOv.hidden=false; $('#editClose').focus(); }
 function closeEdit(){ editOv.hidden=true; refresh(); gear.focus(); }
 $('#editOpen').addEventListener('click',openEdit);
+const ppEditOv=$('#ppEditOv');
+function openPPEdit(){ setOv.hidden=true; ppEditOv.hidden=false; $('#ppEditClose').focus(); }
+function closePPEdit(){ ppEditOv.hidden=true; if(ppDone) renderPP(); gear.focus(); }
+$('#ppEditOpen').addEventListener('click',openPPEdit);
+$('#ppEditClose').addEventListener('click',closePPEdit);
+ppEditOv.addEventListener('click',e=>{ if(e.target===ppEditOv) closePPEdit(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!ppEditOv.hidden) closePPEdit(); });
 $('#editClose').addEventListener('click',closeEdit);
 editOv.addEventListener('click',e=>{ if(e.target===editOv) closeEdit(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!editOv.hidden) closeEdit(); });
@@ -819,14 +827,14 @@ $('#ppYears').innerHTML=[0,1,2,3].map(y=>`<div class="yr"><div class="yh"><b cla
 if('ResizeObserver' in window){ new ResizeObserver(()=>{ if(TAB==='pp'&&PPR&&$('#ppCh').open) ppChart(PPR); }).observe($('#p-pp')); }
 $('#ppCh').addEventListener('toggle',()=>{ if($('#ppCh').open&&PPR) ppChart(PPR); });
 document.querySelectorAll('#p-pp details').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) document.querySelectorAll('#p-pp details').forEach(o=>{ if(o!==d) o.open=false; }); }));
-$('#ppCalc').addEventListener('click',()=>{ ppDone=true; $('#ppOut').hidden=false; $('#ppIn').open=false; document.querySelectorAll('#ppOut details').forEach(d=>d.open=false); document.querySelector('#ppOut details').open=true; renderPP(); $('#ppOut').scrollIntoView({block:'start',behavior:'smooth'}); });
+$('#ppCalc').addEventListener('click',()=>{ ppDone=true; $('#ppOut').hidden=false; document.querySelectorAll('#ppOut details').forEach(d=>d.open=false); renderPP(); $('#ppOut').scrollIntoView({block:'start',behavior:'smooth'}); });
 
 function refresh(){
   calc(); renderSummary(); renderView(); if(typeof queueFit==='function') queueFit(); renderGroupTotals(); renderDonut(); renderRule(); renderPay(); updateSaveState();
 }
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='1.6', APP_DATE='5 Dec 2026';
+const APP_VERSION='1.7', APP_DATE='5 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

@@ -292,8 +292,7 @@ html{overscroll-behavior-y:none}
 
   <!-- ============ HOUSE PLAN ============ -->
   <section id="p-pp" role="tabpanel" aria-labelledby="tab-pp" hidden>
-    <div class="ppcalc"><button type="button" class="btn block" id="ppCalc">Calculate</button><p class="hint">Change salaries and bonuses in Settings.</p></div>
-    <div id="ppOut" hidden>
+    <div id="ppOut">
       <div class="hero" id="ppHero"></div>
       <details class="sec"><summary>Contribution details over time</summary><div class="ppb"><div class="legend2" id="ppLeg"></div><div id="ppBars"></div></div></details>
       <details class="sec"><summary>Where the money ends up</summary><div class="ppb"><div class="facts" id="ppEnd"></div></div></details>
@@ -323,7 +322,7 @@ html{overscroll-behavior-y:none}
 <div class="overlay" id="ppEditOv" hidden>
   <div class="sheet tall" role="dialog" aria-modal="true" aria-label="Salaries and bonuses">
     <div class="sheet-head"><h2>Salaries and bonuses</h2><button type="button" class="icon-btn" id="ppEditClose" aria-label="Close">×</button></div>
-    <div class="sheet-body"><p class="hint" style="margin:0">Gross per year. Press Calculate on the House plan page to update the results.</p><div id="ppYears"></div></div>
+    <div class="sheet-body"><p class="hint" style="margin:0">Gross per year. The House plan results update when you close this.</p><div id="ppYears"></div></div>
   </div>
 </div>
 <div class="overlay" id="settingsOv" hidden>
@@ -581,6 +580,7 @@ function setTab(name){
   ['budget','pp','pay'].forEach(k=>$('#tab-'+k).setAttribute('aria-selected',String(k===name)));
   $('#ttl').textContent=TITLES[name];
   $('#dots').hidden=name!=='budget';
+  if(name==='pp'&&typeof renderPP==='function') renderPP();
   if(typeof queueFit==='function') queueFit();
   window.scrollTo(0,0);
   if(name==='pp'&&PPR&&$('#ppCh').open) ppChart(PPR);
@@ -801,7 +801,7 @@ function ppCompare(dep,inc){
   $('#ppPrice').innerHTML=card(.90,'10% deposit (90% LTV)','--c-fun')+card(.85,'15% deposit (85% LTV)','--c-invest');
 }
 
-let ppDone=false, PPR=null;
+let ppDone=true, PPR=null;
 function renderPP(){
   if(!ppDone) return;
   const CT=ppCT(), R=ppRun(CT), N=PLN; PPR=R;
@@ -827,14 +827,13 @@ $('#ppYears').innerHTML=[0,1,2,3].map(y=>`<div class="yr"><div class="yh"><b cla
 if('ResizeObserver' in window){ new ResizeObserver(()=>{ if(TAB==='pp'&&PPR&&$('#ppCh').open) ppChart(PPR); }).observe($('#p-pp')); }
 $('#ppCh').addEventListener('toggle',()=>{ if($('#ppCh').open&&PPR) ppChart(PPR); });
 document.querySelectorAll('#p-pp details').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) document.querySelectorAll('#p-pp details').forEach(o=>{ if(o!==d) o.open=false; }); }));
-$('#ppCalc').addEventListener('click',()=>{ ppDone=true; $('#ppOut').hidden=false; document.querySelectorAll('#ppOut details').forEach(d=>d.open=false); renderPP(); $('#ppOut').scrollIntoView({block:'start',behavior:'smooth'}); });
 
 function refresh(){
   calc(); renderSummary(); renderView(); if(typeof queueFit==='function') queueFit(); renderGroupTotals(); renderDonut(); renderRule(); renderPay(); updateSaveState();
 }
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='1.7', APP_DATE='5 Dec 2026';
+const APP_VERSION='1.8', APP_DATE='5 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

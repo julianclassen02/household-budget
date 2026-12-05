@@ -564,7 +564,10 @@ function fitBudget(){
 function queueFit(){ cancelAnimationFrame(fitRaf); fitRaf=requestAnimationFrame(fitBudget); }
 window.addEventListener('resize',queueFit); window.addEventListener('load',queueFit);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(queueFit);
-if('ResizeObserver' in window){ new ResizeObserver(queueFit).observe($('#pgA')); new ResizeObserver(queueFit).observe(document.querySelector('.tabbar')); }
+if('ResizeObserver' in window){ const ro=new ResizeObserver(queueFit); ro.observe($('#pgA')); ro.observe(document.querySelector('.tabbar')); ro.observe(document.body); ro.observe(document.querySelector('.top')); }
+if(window.visualViewport) window.visualViewport.addEventListener('resize',queueFit);
+window.addEventListener('pageshow',queueFit); window.addEventListener('orientationchange',queueFit);
+[120,400,1000,2500].forEach(t=>setTimeout(queueFit,t));
 /* ---------------- tabs ---------------- */
 let TAB='budget';
 const TITLES={budget:'This month’s budget',pay:'Payday routine',pp:'House plan'};
@@ -830,7 +833,7 @@ function refresh(){
 }
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='1.4', APP_DATE='5 Dec 2026';
+const APP_VERSION='1.5', APP_DATE='5 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

@@ -271,24 +271,18 @@ html{overscroll-behavior-y:none}
   <section id="p-pay" role="tabpanel" aria-labelledby="tab-pay" hidden>
     <div class="paytop">
       <section class="card">
-        <div class="ch"><h2>What to send</h2>
-          <div class="seg" id="splitSeg" role="group" aria-label="How to share the bills">
-            <button type="button" data-split="equal" aria-pressed="true">Split equally</button>
-            <button type="button" data-split="income" aria-pressed="false">By take-home</button>
-          </div>
-        </div>
+        <div class="ch"><h2>What to send</h2></div>
         <div id="payHead"></div>
       </section>
-      <section class="card"><h2>Summary</h2><div id="paySum"></div></section>
     </div>
-    <div class="paytop">
-      <section class="gcard" style="--gc:var(--j)" aria-label="Julian pays">
-        <header><span class="dot"></span><div class="gn"><b>Julian pays</b></div><div class="gt"><b class="num" id="paytot-J"></b></div></header>
+    <div class="paytop pays">
+      <section class="gcard acc" data-pg="J" style="--gc:var(--j)" aria-label="Julian pays">
+        <header tabindex="0" role="button" aria-expanded="false"><span class="dot"></span><div class="gn"><b>Julian pays</b></div><div class="gt"><b class="num" id="paytot-J"></b></div></header>
         <div class="rows" id="payrows-J"></div>
         <button type="button" class="add" data-padd="J">+ Add other</button>
       </section>
-      <section class="gcard" style="--gc:var(--c-fun)" aria-label="Viv pays">
-        <header><span class="dot"></span><div class="gn"><b>Viv pays</b></div><div class="gt"><b class="num" id="paytot-V"></b></div></header>
+      <section class="gcard acc" data-pg="V" style="--gc:var(--c-fun)" aria-label="Viv pays">
+        <header tabindex="0" role="button" aria-expanded="false"><span class="dot"></span><div class="gn"><b>Viv pays</b></div><div class="gt"><b class="num" id="paytot-V"></b></div></header>
         <div class="rows" id="payrows-V"></div>
         <button type="button" class="add" data-padd="V">+ Add other</button>
       </section>
@@ -550,6 +544,7 @@ setDots();
 let fitRaf=0;
 function fitBudget(){
   const b=document.body, d=$('#donut'), dots=$('#dots'), tbar=document.querySelector('.tabbar');
+  if(TAB==='pay'&&window.innerWidth<=520){ b.classList.add('fitb'); b.classList.toggle('fitb',$('#p-pay').getBoundingClientRect().bottom<=tbar.getBoundingClientRect().top-4); return; }
   if(TAB!=='budget'||window.innerWidth>520){ b.classList.remove('fitb'); return; }
   b.classList.add('fitb');
   const tb=tbar.getBoundingClientRect().top, maxW=d.parentElement.clientWidth;
@@ -663,24 +658,18 @@ function renderPayRows(){
 function payCalc(){
   const it=S.pay.items, sum=by=>it.filter(i=>i.by===by).reduce((a,i)=>a+i.a,0);
   const pj=sum('J'), pv=sum('V'), total=pj+pv, inc=S.incJ+S.incV;
-  const shJ=S.pay.split==='income'&&inc>0?S.incJ/inc:0.5;
+  const shJ=0.5;
   const fairJ=total*shJ, fairV=total-fairJ;
   return {pj,pv,total,shJ,fairJ,fairV,send:Math.round((fairJ-pj)*100)/100};
 }
 function renderPay(){
   const c=payCalc();
   $('#paytot-J').textContent=gbp2(c.pj); $('#paytot-V').textContent=gbp2(c.pv);
-  document.querySelectorAll('#splitSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.split===S.pay.split)));
   let head;
   if(c.total<=0) head='<div class="msg">Enter this month’s bills to see what to send.</div>';
   else if(Math.abs(c.send)<0.005) head=`<div class="big">All square</div><div class="hint">You have each paid your share of ${gbp2(c.total)}. Nothing to send.</div>`;
   else head=`<div class="hint">${c.send>0?'Julian sends Viv':'Viv sends Julian'}</div><div class="big">${gbp2(Math.abs(c.send))}</div>`;
   $('#payHead').innerHTML=head;
-  const r=(n,d,v)=>`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--line)"><span><b>${n}</b><br><span class="hint">${d}</span></span><b class="num" style="font-size:17px">${v}</b></div>`;
-  const mv=c.send>=0?['sends',c.send]:['receives',-c.send], mvV=c.send>=0?['receives',c.send]:['sends',-c.send];
-  $('#paySum').innerHTML=c.total<=0?'<div class="msg">Enter this month’s bills to see the split.</div>':
-    (Math.abs(c.fairJ-c.fairV)<0.005?`<div class="hint">Each of you ends up paying</div><div class="big">${gbp2(c.fairJ)}</div>`:`<div class="hint">Each of you ends up paying a share of ${gbp2(c.total)}</div>`)+
-    (Math.abs(c.fairJ-c.fairV)<0.005?'':`<div style="margin-top:10px">`+r('Julian','',gbp2(c.fairJ))+r('Viv','',gbp2(c.fairV))+`</div>`);
   if(B){ updateXfer(); renderSummary(); renderDonut(); renderRule(); }
 }
 $('#p-pay').addEventListener('input',e=>{
@@ -690,15 +679,19 @@ $('#p-pay').addEventListener('input',e=>{
   if(t.dataset.f==='n') it.n=t.value; else it.a=Math.max(0,parseFloat(t.value)||0);
   save(); renderPay();
 });
+function togglePay(sec){ const open=!sec.classList.contains('open');
+  document.querySelectorAll('#p-pay .gcard.acc').forEach(c=>{ const o=open&&c===sec; c.classList.toggle('open',o); c.firstElementChild.setAttribute('aria-expanded',String(o)); });
+  if(typeof queueFit==='function') queueFit(); }
+$('#p-pay').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.gcard.acc>header')){ e.preventDefault(); togglePay(e.target.parentElement); } });
 $('#p-pay').addEventListener('click',e=>{
-  const del=e.target.closest('[data-pdel]'), add=e.target.closest('[data-padd]'), sp=e.target.closest('[data-split]');
+  const hd=e.target.closest('.gcard.acc>header'); if(hd){ togglePay(hd.parentElement); return; }
+  const del=e.target.closest('[data-pdel]'), add=e.target.closest('[data-padd]');
   if(del){ S.pay.items=S.pay.items.filter(i=>i.id!==del.dataset.pdel); save(); renderPayRows(); renderPay(); }
   else if(add){
     const id='p'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
     S.pay.items.push({id,by:add.dataset.padd,n:'Other',a:0}); save(); renderPayRows(); renderPay();
     const el=document.querySelector(`input[data-pid="${id}"][data-f="n"]`); if(el){el.focus();el.select();}
   }
-  else if(sp){ S.pay.split=sp.dataset.split; save(); renderPay(); }
 });
 
 /* ---------------- house plan ---------------- */
@@ -833,7 +826,7 @@ function refresh(){
 }
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='1.5', APP_DATE='5 Dec 2026';
+const APP_VERSION='1.6', APP_DATE='5 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

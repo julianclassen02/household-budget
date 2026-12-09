@@ -830,7 +830,7 @@ function refresh(){
 }
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='1.9', APP_DATE='5 Dec 2026';
+const APP_VERSION='1.10', APP_DATE='5 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());
@@ -887,6 +887,10 @@ $('#syncOut').addEventListener('click',()=>{ SY.code=''; SY.rev=0; SY.dirty=fals
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&SY.code) syncPull(false); });
 window.addEventListener('online',()=>{ if(SY.code) (SY.dirty?syncPushNow(false):syncPull(false)); });
 renderGroups(); renderPayRows(); syncInputs(); refresh(); setTab('budget'); syUI(); if(SY.code){ syMsg('Syncing…'); syncPull(true); }
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  const hadSW=!!navigator.serviceWorker.controller; let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadSW&&!reloaded){ reloaded=true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{ r.update(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) r.update(); }); }).catch(()=>{});
+}
 </script>
 </body></html>

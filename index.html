@@ -297,7 +297,6 @@ html{overscroll-behavior-y:none}
       <details class="sec"><summary>Contribution details over time</summary><div class="ppb"><div class="legend2" id="ppLeg"></div><div id="ppBars"></div></div></details>
       <details class="sec"><summary>Where the money ends up</summary><div class="ppb"><div class="facts" id="ppEnd"></div></div></details>
       <details class="sec" id="ppCh"><summary>Growth chart</summary><div class="ppb"><div class="legend2" id="ppChL"></div><div class="chart" id="ppChart" role="img"></div></div></details>
-      <details class="sec" id="ppPr"><summary>10% vs 15% deposit</summary><div class="ppb"><div class="ppcmp" id="ppPrice"></div></div></details>
     </div>
   </section>
 </div>
@@ -785,22 +784,6 @@ function ppChart(R){
   ['pointermove','pointerdown'].forEach(ev=>hit.addEventListener(ev,mv)); hit.addEventListener('pointerleave',()=>{ tp.hidden=true; xl.setAttribute('visibility','hidden'); });
   bx.setAttribute('aria-label',`Chart of your pots from January 2027 to April 2030, reaching ${gbp(tot(N))} in total.`);
 }
-function ppCompare(dep,inc){
-  const maxLoan=4.5*inc, CAP=450000;
-  const rateFor=l=>l<=.60?4.0:l<=.75?4.3:l<=.80?4.5:l<=.85?4.7:l<=.90?5.0:5.6;
-  const pay=(Pr,r)=>{ const m=r/1200; return Pr*m/(1-Math.pow(1+m,-360)); };
-  const bal=(Pr,r,n)=>{ const m=r/1200, pm=pay(Pr,r); return Pr*Math.pow(1+m,n)-pm*(Math.pow(1+m,n)-1)/m; };
-  const row=(l,v)=>`<div class="cr"><span>${l}</span><b class="num">${v}</b></div>`;
-  const card=(maxLtv,t,c)=>{
-    let P=dep/(1-maxLtv), why=''; if(dep+maxLoan<P){ P=dep+maxLoan; why='income limit (4.5 times)'; } if(CAP<P){ P=CAP; why='LISA £450k limit'; }
-    const loan=P-dep, ltv=loan/P, d=1-ltv, rt=rateFor(ltv-1e-9), mp=pay(loan,rt), intr=mp*60-(loan-bal(loan,rt,60)), sd=.05*Math.max(0,Math.min(P,500000)-300000);
-    return `<div class="cmp" style="--cc:var(${c})"><div class="ct">${t}</div><div class="cp">${gbp(P)}</div><div class="cs">Maximum house price${why?`, held back by the ${why}`:''}</div>
-    <div class="pb"><span style="width:${d*100}%;background:var(--pot-lisa);color:var(--on-lisa)">${pc(d,1)}</span><span style="width:${ltv*100}%;background:var(--pot-reno);color:var(--on-pastel)">${pc(ltv,1)}</span></div>
-    <div class="cd"><span>Deposit <b class="num">${gbp(dep)}</b></span><span>Mortgage <b class="num">${gbp(loan)}</b></span></div>
-    ${row('Estimated rate (5-year fixed)',rt.toFixed(1)+'%')}${row('Monthly payment',gbp(mp))}${row('Interest over the 5-year fix',gbp(intr))}${row('Stamp duty and other costs',gbp(sd+3500))}</div>`; };
-  $('#ppPrice').innerHTML=card(.90,'10% deposit (90% LTV)','--c-fun')+card(.85,'15% deposit (85% LTV)','--c-invest');
-}
-
 let ppDone=true, PPR=null;
 function renderPP(){
   if(!ppDone) return;
@@ -817,7 +800,6 @@ function renderPP(){
     tile('--pot-reno','Renovations',gbp(R.ms[N]),`${gbp(R.msP[N])} paid in, ${gbp(R.ms[N]-R.msP[N])} interest`)+
     tile('--pot-long','Long term',gbp(R.lo[N]),`${gbp(R.loP)} paid in, ${gbp(R.lo[N]-R.loP)} interest`)+
     tile('','Everything',gbp(allTot),`${gbp(R.totIn)} paid in, ${gbp(allBon)} bonus, ${gbp(allTot-R.totIn-allBon)} interest`);
-  ppCompare(R.lisa[N],S.ppSJ3+S.ppSV3);
   ppChart(R);
 }
 /* inputs: one block per year */
@@ -832,7 +814,7 @@ function refresh(){
 }
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='1.11', APP_DATE='5 Dec 2026';
+const APP_VERSION='1.12', APP_DATE='5 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

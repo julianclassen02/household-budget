@@ -178,12 +178,14 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .pb{display:flex;height:38px;border-radius:10px;overflow:hidden;background:var(--paper)}
 .pb span{display:flex;align-items:center;justify-content:center;font:600 12px var(--body);min-width:0;overflow:hidden;white-space:nowrap}
 @media(max-width:640px){.plrow{grid-template-columns:36px minmax(0,1fr) 70px}}
-.facts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.facts .fact:last-child{grid-column:1/-1}
 .fact{background:var(--paper);border-radius:14px;padding:12px 14px;min-width:0}
 .fact .l{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .fact .l i{width:11px;height:11px;border-radius:3px;display:inline-block;box-shadow:inset 0 0 0 1px rgba(23,62,44,.22)}
 .fact .v{font-family:var(--display);font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
-.fact .s{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;letter-spacing:-.1px}
+.fact .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.facts .fact:last-child .s{font-size:12px;white-space:nowrap;letter-spacing:-.1px}
 .chart{position:relative;width:100%}.chart svg{display:block;width:100%}
 .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:var(--shadow);min-width:190px;z-index:5}
 .tip b{font-family:var(--display)}.tip .r{display:flex;justify-content:space-between;gap:12px}
@@ -830,7 +832,7 @@ function refresh(){
 }
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='1.10', APP_DATE='5 Dec 2026';
+const APP_VERSION='1.11', APP_DATE='5 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

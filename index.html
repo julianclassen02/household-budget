@@ -166,8 +166,7 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .yh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 .yh b{font-family:var(--display);font-size:18px}
 .tog{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:44px}
-.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media(max-width:700px){.g4{grid-template-columns:1fr 1fr}}
+.g4{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .hero{background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:var(--shadow)}
 .hero .hl{font-size:13px;opacity:.85}.hero .hs{font-size:14px;opacity:.9;margin-top:4px}
 .hero .big{font-size:44px;margin:2px 0}
@@ -179,12 +178,12 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .pb{display:flex;height:38px;border-radius:10px;overflow:hidden;background:var(--paper)}
 .pb span{display:flex;align-items:center;justify-content:center;font:600 12px var(--body);min-width:0;overflow:hidden;white-space:nowrap}
 @media(max-width:640px){.plrow{grid-template-columns:36px minmax(0,1fr) 70px}}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.facts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .fact{background:var(--paper);border-radius:14px;padding:12px 14px;min-width:0}
 .fact .l{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .fact .l i{width:11px;height:11px;border-radius:3px;display:inline-block;box-shadow:inset 0 0 0 1px rgba(23,62,44,.22)}
 .fact .v{font-family:var(--display);font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
-.fact .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.fact .s{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;letter-spacing:-.1px}
 .chart{position:relative;width:100%}.chart svg{display:block;width:100%}
 .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:var(--shadow);min-width:190px;z-index:5}
 .tip b{font-family:var(--display)}.tip .r{display:flex;justify-content:space-between;gap:12px}
@@ -293,7 +292,6 @@ html{overscroll-behavior-y:none}
   <!-- ============ HOUSE PLAN ============ -->
   <section id="p-pp" role="tabpanel" aria-labelledby="tab-pp" hidden>
     <div id="ppOut">
-      <div class="hero" id="ppHero"></div>
       <details class="sec"><summary>Contribution details over time</summary><div class="ppb"><div class="legend2" id="ppLeg"></div><div id="ppBars"></div></div></details>
       <details class="sec"><summary>Where the money ends up</summary><div class="ppb"><div class="facts" id="ppEnd"></div></div></details>
       <details class="sec" id="ppCh"><summary>Growth chart</summary><div class="ppb"><div class="legend2" id="ppChL"></div><div class="chart" id="ppChart" role="img"></div></div></details>
@@ -805,7 +803,6 @@ let ppDone=true, PPR=null;
 function renderPP(){
   if(!ppDone) return;
   const CT=ppCT(), R=ppRun(CT), N=PLN; PPR=R;
-  $('#ppHero').innerHTML=`<div class="hl">LISAs by April 2030</div><div class="big num">${gbp(R.lisa[N])}</div><div class="hs">${gbp(CT.C[0])} a month in 2027, rising to ${gbp(CT.C[3])} by 2030</div>`;
   const yrs=[2027,2028,2029,2030], tot=y=>{const k=(y-2027)*12; return R.cRen[k]+R.cBuy[k]+R.cCash[k]+R.cLeft[k];}, mxT=Math.max(1,...yrs.map(tot));
   const SEG=[['Renovations','cRen','var(--pot-reno)'],['Buying costs','cBuy','var(--pot-buy)'],['Long term','cLeft','var(--pot-long)'],['Cash ISA (LISA top-up)','cCash','var(--pot-cash)']];
   $('#ppLeg').innerHTML=SEG.map(s=>`<span><i class="sw" style="background:${s[2]}"></i>${s[0]}</span>`).join('');
@@ -833,7 +830,7 @@ function refresh(){
 }
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='1.8', APP_DATE='5 Dec 2026';
+const APP_VERSION='1.9', APP_DATE='5 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

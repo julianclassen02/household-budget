@@ -251,7 +251,7 @@ html{overscroll-behavior-y:none}
 .gcard.acc:not(.open)>.rows.ro{display:none}
 .ppcalc{display:grid;gap:8px;margin-bottom:12px}.ppcalc .hint{margin:0;text-align:center}
 #holYear{margin-bottom:14px}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px;margin:0 -2px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:500 14px var(--body);min-height:40px}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
@@ -296,6 +296,8 @@ html{overscroll-behavior-y:none}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex:none}.chk input{width:20px;height:20px;accent-color:var(--accent)}
 .xn{padding:0 8px;font-size:12.5px}
 .psep{height:16px}
+#p-pay .line{grid-template-columns:minmax(0,1fr) auto 47px;gap:8px}
+#p-pay .row.hp{grid-template-columns:minmax(0,1fr) 104px 36px}
 .paytop>.card:has(.sendrow){padding:14px 14px}
 .sendrow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap}
 .sendrow .st{font:700 13px var(--display)}
@@ -376,12 +378,14 @@ html{overscroll-behavior-y:none}
       <details class="sec"><summary>Where the money ends up</summary><div class="ppb"><div class="facts pp" id="ppEnd"></div></div></details>
       <details class="sec" id="ppCh"><summary>Growth chart</summary><div class="ppb"><div class="legend2" id="ppChL"></div><div class="chart" id="ppChart" role="img"></div></div></details>
     </div>
+    <button type="button" class="btn ghost block" id="ppEditOpen" style="margin-top:12px">Edit house plan</button>
   </section>
   <!-- ============ HOLIDAYS ============ -->
   <section id="p-hol" role="tabpanel" aria-labelledby="tab-hol" hidden>
     <div class="seg" id="holYear" role="group" aria-label="Year"><button type="button" data-y="2026" aria-pressed="true">2026</button><button type="button" data-y="2027" aria-pressed="false">2027</button></div>
     <div class="chips" id="holChips" role="group" aria-label="Holiday"></div>
     <div id="holBody" class="stack"></div>
+    <button type="button" class="btn ghost block" id="holEditOpen" style="margin-top:12px">Edit holidays</button>
   </section>
 </div>
 
@@ -412,8 +416,7 @@ html{overscroll-behavior-y:none}
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">
     <div class="sheet-head"><h2>Settings</h2><button type="button" class="icon-btn" id="setClose" aria-label="Close">×</button></div>
     <div class="sheet-body">
-      <div class="sect"><button type="button" class="btn block" id="ppEditOpen" style="margin-top:8px">Edit house plan</button><button type="button" class="btn block" id="holEditOpen" style="margin-top:8px">Edit holidays</button></div>
-      <div class="sect" id="syncSect"><h3><span>Status</span><span id="syncState" class="hint"></span></h3>
+      <div class="sect" id="syncSect"><h3><span>Sync between phones</span><span id="syncState" class="hint"></span></h3>
         <div id="syncOff">
           <p class="hint" style="margin:0 0 10px">Use the same household code on both phones. Anyone with the code can see and change your figures, so make it long and don't share it.</p>
           <div class="f"><label for="syncCode">Household code (8+ characters)</label><div class="in"><input id="syncCode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
@@ -437,12 +440,12 @@ html{overscroll-behavior-y:none}
 <script>
 /* ---------------- state ---------------- */
 const GROUPS=[
- {k:'fixed',n:'Household',h:'Rent, bills and groceries, what each of you pays',col:'--c-fixed'},
+ {k:'fixed',n:'Household',h:'Rent, bills and groceries',col:'--c-fixed'},
  {k:'pers',n:'Personal',h:'Van, gym, phone and subscriptions',col:'--c-pers'},
  {k:'holiday',n:'Holiday pot',h:'Set aside each month for holidays',col:'--c-holiday'},
  {k:'fun',n:'Fun',h:'Shopping, dates and treats',col:'--c-fun'},
  {k:'invest',n:'Investing',h:'Stocks and LISA',col:'--c-invest'},
- {k:'pay3',n:'Pay in 3',h:'Instalments that end on their own',col:'--c-p3'},
+ {k:'pay3',n:'Pay in 3',h:'Instalments with an end date',col:'--c-p3'},
  {k:'epot',n:'Emergency pots',h:'Topping a pot back up',col:'--c-pot'}
 ];
 const BASE=GROUPS, GKEYS=BASE.map(g=>g.k), ALLK=GROUPS.map(g=>g.k);
@@ -844,7 +847,7 @@ function renderPayRows(){
     const f=fOf(by), hh=hhShown(by), st=settleItems(VM).filter(i=>i.by===by), other=S.pay.items.filter(i=>i.by===by), secs=[];
     const ln=(n,a)=>`<div class="line"><span>${esc(n)}</span><b class="num">${gbp2(a)}</b><span class="p"></span></div>`;
     if(hh.length) secs.push(hh.map(i=>ln(i.n,i[f])).join(''));
-    secs.push(`<div class="row e3"><span class="nm ro">Holiday pot</span><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${S.hp[by]||''}" placeholder="0" data-hp="${by}" aria-label="Holiday pot this month"${payOn()?'':' disabled'}></label><span></span></div>`);
+    secs.push(`<div class="row e3 hp"><span class="nm ro">Holiday pot</span><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${S.hp[by]||''}" placeholder="0" data-hp="${by}" aria-label="Holiday pot this month"${payOn()?'':' disabled'}></label><span></span></div>`);
     if(st.length) secs.push(st.map(i=>ln(i.n,i.a)).join(''));
     secs.push(`<div class="prows" data-by="${by}">${other.map(payRowHTML).join('')}</div>`);
     $('#payrows-'+by).innerHTML=secs.join(SEP);
@@ -1031,7 +1034,7 @@ function renderHol(){
   $('#holChips').innerHTML=`<button type="button" class="chip" data-h="all" aria-pressed="${HSEL==='all'}">Overview</button>`+list.map(h=>`<button type="button" class="chip" data-h="${esc(h.id)}" aria-pressed="${HSEL===h.id}">${esc(h.n)}</button>`).join('');
   const body=$('#holBody');
   if(HSEL==='all'){
-    if(!list.length){ body.innerHTML=`<section class="card"><p class="hint" style="margin:0">No holidays for ${HY} yet. Add one in Settings, Edit holidays.</p></section>`; }
+    if(!list.length){ body.innerHTML=`<section class="card"><p class="hint" style="margin:0">No holidays for ${HY} yet. Tap Edit holidays below to add one.</p></section>`; }
     else{
       const tot=list.reduce((s,h)=>s+hTot(h),0), cat=k=>list.reduce((s,h)=>s+h[k],0), max=2500;
       body.innerHTML=`<section class="card htot"><div class="hl">${HY} total</div><div class="big num">${gbp(tot)}</div><div class="mini">`+HCATS.map(c=>`<div><span class="l"><i style="background:var(${c.col})"></i>${c.n}</span><b class="num">${hAmt(cat(c.k))}</b></div>`).join('')+`</div></section><section class="card"><h2>By holiday</h2>`+list.map(h=>`<button type="button" class="hrow" data-h="${esc(h.id)}"><span class="hm">${MONTHS[h.m].slice(0,3)}</span><span class="hn">${esc(h.n)}</span>${hBar(h,max)}<b class="num">${hAmt(hTot(h))}</b></button>`).join('')+'</section>';
@@ -1148,7 +1151,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.4', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.5', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

@@ -736,7 +736,7 @@ function renderGroupTotals(){
     t.textContent=gbp(G[g.k])+' /mo';
     const bad=S.items.some(i=>i.g===g.k&&mis(i));
     $('#gs-'+g.k).classList.toggle('w',bad);
-    $('#gs-'+g.k).textContent=EV==='all'?(bad?'⚠ Julian and Viv don’t add up':''):((B.g[g.k]>0?pc(G[g.k]/B.g[g.k])+' of combined':'')+(bad?' ⚠':''));
+    $('#gs-'+g.k).textContent=bad?(EV==='all'?'⚠ Julian and Viv don’t add up':'⚠'):'';
   }
 }
 /* read-only main view */
@@ -746,7 +746,7 @@ function renderView(){
   $('#view').innerHTML=[...VGROUPS().filter(g=>BASE.includes(g)),...(prof?[{k:'xfer'}]:[]),...VGROUPS().filter(g=>DER.includes(g))].map(g=>{
     if(g.k==='xfer') return `<section class="gcard xfer" style="--gc:var(--c-xfer)"><header><span class="dot"></span><div class="gn"><b>${xLab()}</b><span>From the Payday routine</span></div><div class="gt"><b class="num">${gbp(Math.abs(x))} /mo</b></div></header></section>`;
     const bad=S.items.some(i=>i.g===g.k&&mis(i));
-    const note=prof?((B.g[g.k]>0?pc(G[g.k]/B.g[g.k])+' of combined':'')+(bad?' ⚠':'')):(bad?'⚠ Julian and Viv don’t add up':'');
+    const note=bad?(prof?'⚠':'⚠ Julian and Viv don’t add up'):'';
     const lines=allItems().filter(i=>i.g===g.k&&(prof?i[f]>0:true)).map(i=>`<div class="line"><span>${esc(i.n)}</span><b class="num">${gbp(prof?i[f]:i.a)}</b><span class="p${mis(i)?' w':''}">${prof?(i.a>0?pc(i[f]/i.a):''):(mis(i)?'⚠':'')}</span></div>`).join('')||'<div class="line"><span class="hint">Nothing here yet</span></div>';
     return `<section class="gcard acc${openM===g.k?' open':''}" data-g="${g.k}" style="--gc:var(${g.col})"><header tabindex="0" role="button" aria-expanded="${openM===g.k}"><span class="dot"></span><div class="gn"><b>${g.n}</b><span>${g.h}</span></div><div class="gt"><b class="num">${gbp(G[g.k])} /mo</b><span${bad?' class="w"':''}>${note}</span></div></header><div class="rows ro">${lines}</div></section>`;
   }).join('');
@@ -1132,7 +1132,7 @@ $('#planAdd').addEventListener('click',()=>{ const id=uid('i'); S.plans.push({id
 $('#potAdd').addEventListener('click',()=>{ const id=uid('t'); S.pots.push({id,n:'Emergency pot',who:'J',target:500,bal:500,pm:0,from:mClamp(nowKey())}); save(); renderPlans(); refresh(); const el=document.getElementById(id+'-n'); if(el){ el.scrollIntoView({block:'center'}); el.focus(); el.select(); } });
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='2.7', APP_DATE='16 Dec 2026';
+const APP_VERSION='2.8', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

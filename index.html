@@ -691,7 +691,7 @@ function setTab(name){
   for(const k in map) $('#'+map[k]).hidden=k!==name;
   ['budget','pp','pay','hol'].forEach(k=>$('#tab-'+k).setAttribute('aria-selected',String(k===name)));
   $('#ttl').textContent=TITLES[name];
-  $('#mbar').hidden=!(name==='budget'||name==='pay');
+  $('#mbar').hidden=!(name==='budget'||name==='pay'); renderMbar(); renderPayRows();
   $('#dots').hidden=name!=='budget';
   if(name==='pp'&&typeof renderPP==='function') renderPP();
   if(typeof queueFit==='function') queueFit();
@@ -772,7 +772,7 @@ function renderRule(){
 const nf2=new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'});
 const gbp2=v=>{const r=Math.round(v*100)/100;return (r<0?'−':'')+nf2.format(Math.abs(r));};
 function payRowHTML(it){
-  const d=EDIT?'':' disabled';
+  const d=payOn()?'':' disabled';
   return `<div class="row pay"><input class="nm" type="text" value="${esc(it.n)}" data-pid="${esc(it.id)}" data-f="n" aria-label="Name of this bill"${d}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${it.a}" data-pid="${esc(it.id)}" data-f="a" aria-label="${esc(it.n)} this month"${d}></label><button type="button" class="x" data-pdel="${esc(it.id)}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
 }
 function renderPayRows(){
@@ -1012,15 +1012,17 @@ $('#holAdd').addEventListener('click',()=>{
 });
 
 /* ---------------- months ---------------- */
+const isPast=()=>mDiff(VM,mClamp(nowKey()))<0, payOn=()=>!isPast()||EDIT;
 function applyEdit(){
-  $('#view').hidden=EDIT; $('#groups').hidden=!EDIT; $('#p-pay').classList.toggle('locked',!EDIT);
-  document.querySelectorAll('#p-pay input').forEach(i=>{ i.disabled=!EDIT||!!i.closest('.row.pay')&&!i.dataset.pid; });
+  $('#view').hidden=EDIT; $('#groups').hidden=!EDIT; $('#p-pay').classList.toggle('locked',!payOn());
+  document.querySelectorAll('#p-pay input').forEach(i=>{ i.disabled=!payOn()||!!i.closest('.row.pay')&&!i.dataset.pid; });
   const cb=$('#mEditCb'); if(cb) cb.checked=EDIT;
 }
 function renderMbar(){
   const nk=mClamp(nowKey()), d=mDiff(VM,nk), past=d<0;
   $('#mTitle').textContent=mName(VM);
   $('#mSub').textContent=d===0?'This month':d===-1?(EDIT?'Last month · editing':'Last month · locked'):d===1?'Next month':past?(EDIT?'Past month · editing':'Past month · locked'):'Planned ahead';
+  $('#mEdit').hidden=(TAB==='pay'&&!past);
   $('#mEditL').textContent=past&&!EDIT?'Unlock':EDIT?'Editing':'Allow edits';
   $('#mPrev').disabled=mIdx(VM)<=mIdx(MSTART); $('#mNext').disabled=mIdx(VM)>=mIdx(mMax());
   applyEdit();
@@ -1090,7 +1092,7 @@ $('#planAdd').addEventListener('click',()=>{ const id=uid('i'); S.plans.push({id
 $('#potAdd').addEventListener('click',()=>{ const id=uid('t'); S.pots.push({id,n:'Emergency pot',who:'J',target:500,bal:500,pm:0,from:mClamp(nowKey())}); save(); renderPlans(); refresh(); const el=document.getElementById(id+'-n'); if(el){ el.scrollIntoView({block:'center'}); el.focus(); el.select(); } });
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='2.0', APP_DATE='16 Dec 2026';
+const APP_VERSION='2.1', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

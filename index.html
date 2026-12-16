@@ -532,7 +532,7 @@ function migratePlans(s){
   for(const p of s.pots){ const rem=Math.max(0,p.target-p.bal); if(rem<=0||p.pm<=0) continue; add(mClamp(p.from),{id:'m'+p.id,g:'epot',n:p.n,own:p.who,a:p.pm,j:p.who==='J'?p.pm:0,v:p.who==='V'?p.pm:0,left:Math.max(0,Math.ceil(rem/p.pm)-1)}); }
   if(s.plans.length||s.pots.length){ s.plans=[]; s.pots=[]; for(const k in s.months) normMonth(s.months[k]); }
 }
-function link(s){ ensureMonth(s,VM); const m=s.months[VM]; s.items=m.items; s.pay=m.pay; s.hp=m.hp; s.incJ=m.incJ; s.incV=m.incV; return s; }
+function link(s){ ensureMonth(s,VM); { const nk=mFromIdx(mIdx(VM)+1); if(mIdx(nk)<=mIdx(mMax())) ensureMonth(s,nk); } const m=s.months[VM]; s.items=m.items; s.pay=m.pay; s.hp=m.hp; s.incJ=m.incJ; s.incV=m.incV; return s; }
 function commit(s){ const m=s.months&&s.months[VM]; if(m){ m.items=s.items; m.pay=s.pay; m.hp=s.hp; m.incJ=s.incJ; m.incV=s.incV; } }
 function pers(s){ commit(s); const months={}; for(const k in s.months) if(!s.months[k].v) months[k]=s.months[k]; return Object.assign({},s,{months,items:undefined,pay:undefined,hp:undefined,incJ:undefined,incV:undefined,sub:undefined}); }
 function build(o){
@@ -559,7 +559,7 @@ function parseJ(raw){try{return raw?JSON.parse(raw):null;}catch(e){return null;}
 function load(){return build(parseJ(readLS(KEY)));}
 const SKEY='household-budget-v2-saved';
 const snapOf=s=>JSON.stringify(pers(s));
-function save(){ if(S.months[VM]) delete S.months[VM].v; try{ const sn=JSON.stringify(pers(S)); localStorage.setItem(KEY,sn); localStorage.setItem(SKEY,sn); savedSnap=sn; }catch(e){} if(typeof schedulePush==='function') schedulePush(); updateSaveState();}
+function save(){ if(S.months[VM]) delete S.months[VM].v; { const nx=S.months[mFromIdx(mIdx(VM)+1)]; if(nx) delete nx.v; } try{ const sn=JSON.stringify(pers(S)); localStorage.setItem(KEY,sn); localStorage.setItem(SKEY,sn); savedSnap=sn; }catch(e){} if(typeof schedulePush==='function') schedulePush(); updateSaveState();}
 let openG=null, VIEW='all', EV='all', openM=null;
 const isSent=()=>!!(S.months[VM]&&S.months[VM].sent), editing=()=>EDIT&&VIEW!=='all'&&!isSent();
 const xf=(v=VIEW)=>v==='all'?0:(v==='J'?1:-1)*payCalc().send;
@@ -1151,7 +1151,7 @@ function renderMbar(){
 }
 function renderAll(){ renderGroups(); renderPayRows(); syncInputs(); refresh(); if(typeof queueFit==='function') queueFit(); }
 function setMonth(k){
-  commit(S); for(const x in S.months) if(S.months[x].v&&x!==k) delete S.months[x];
+  commit(S); const nx=mFromIdx(mIdx(k)+1); for(const x in S.months) if(S.months[x].v&&x!==k&&x!==nx) delete S.months[x];
   VM=k; EDIT=false; link(S); sel=null; renderAll();
 }
 $('#mPrev').addEventListener('click',()=>{ if(mIdx(VM)>mIdx(MSTART)) setMonth(mFromIdx(mIdx(VM)-1)); });
@@ -1164,7 +1164,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.10', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.11', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

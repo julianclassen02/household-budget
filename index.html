@@ -295,9 +295,16 @@ html{overscroll-behavior-y:none}
 .xr{display:flex;gap:8px;align-items:center;padding-left:8px}.xr .amt{flex:1 1 0;min-width:0}.xr .amt.mo i{margin:0 0 0 2px;font-size:12px;white-space:nowrap}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex:none}.chk input{width:20px;height:20px;accent-color:var(--accent)}
 .xn{padding:0 8px;font-size:12.5px}
-.psec{display:flex;justify-content:space-between;align-items:baseline;padding:12px 6px 2px;font:700 12.5px var(--display);color:var(--muted);letter-spacing:.2px}
-.psec b{color:var(--ink);font-size:13px}
-.pnote{padding:2px 6px 4px;font-size:12px}
+.psep{height:16px}
+.paytop>.card:has(.sendrow){padding:14px 14px}
+.sendrow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap}
+.sendrow .st{font:700 13px var(--display)}
+.sendrow .sd{font-size:11.5px;color:var(--muted)}
+.sendrow .sa{font:700 18px var(--display)}
+.sendrow{flex-wrap:wrap}
+@media(min-width:385px){.sendrow{flex-wrap:nowrap}}
+.sentbtn{margin-left:auto;border:1.5px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:6px 11px;font:700 12px var(--display);cursor:pointer}
+.sentbtn.on{background:var(--accent);color:#fff}
 .nm.ro{display:block;padding:10px 0;font-size:15px}
 .gcard.xfer>.add{margin:12px 14px}
 .prows{display:grid;gap:4px}
@@ -345,7 +352,6 @@ html{overscroll-behavior-y:none}
   <section id="p-pay" role="tabpanel" aria-labelledby="tab-pay" hidden>
     <div class="paytop">
       <section class="card">
-        <div class="ch"><h2>What to send</h2></div>
         <div id="payHead"></div>
       </section>
     </div>
@@ -431,7 +437,7 @@ html{overscroll-behavior-y:none}
 <script>
 /* ---------------- state ---------------- */
 const GROUPS=[
- {k:'fixed',n:'Household',h:'Rent, bills and groceries, always 50/50',col:'--c-fixed'},
+ {k:'fixed',n:'Household',h:'Rent, bills and groceries, what each of you pays',col:'--c-fixed'},
  {k:'pers',n:'Personal',h:'Van, gym, phone and subscriptions',col:'--c-pers'},
  {k:'holiday',n:'Holiday pot',h:'Set aside each month for holidays',col:'--c-holiday'},
  {k:'fun',n:'Fun',h:'Shopping, dates and treats',col:'--c-fun'},
@@ -494,7 +500,7 @@ function normalise(s){
   return s;
 }
 function rollMonth(b,d){
-  const m=clone(b); if(d<1) { m.st=[]; return m; }
+  const m=clone(b); delete m.sent; if(d<1) { m.st=[]; return m; }
   const items=[], st=[];
   for(const it of m.items){
     if(typeof it.left==='number'){
@@ -528,7 +534,7 @@ function build(o){
     for(const k in DEF){ if(SKIP.includes(k)) continue; if(k in o && typeof o[k]===typeof DEF[k]) s[k]=o[k]; }
     const okItems=a=>Array.isArray(a)&&a.length&&a.every(i=>i&&typeof i.id==='string'&&typeof i.n==='string'&&typeof i.a==='number'&&GKEYS.includes(i.g));
     const okPay=p=>p&&typeof p==='object'&&Array.isArray(p.items)&&typeof p.label==='string'&&PAYSPLITS.includes(p.split)&&p.items.every(i=>i&&typeof i.id==='string'&&typeof i.n==='string'&&typeof i.a==='number'&&(i.by==='J'||i.by==='V'));
-    const mk=src=>({sp:Math.max(0,Math.min(3,Number(src.sp)||0)),hp:src.hp,st:Array.isArray(src.st)?src.st:[],items:okItems(src.items)?clone(src.items):clone(DEF.items),incJ:typeof src.incJ==='number'?src.incJ:0,incV:typeof src.incV==='number'?src.incV:0,pay:okPay(src.pay)?clone(src.pay):clone(DEF.pay)});
+    const mk=src=>({sp:Math.max(0,Math.min(3,Number(src.sp)||0)),hp:src.hp,st:Array.isArray(src.st)?src.st:[],items:okItems(src.items)?clone(src.items):clone(DEF.items),incJ:typeof src.incJ==='number'?src.incJ:0,incV:typeof src.incV==='number'?src.incV:0,pay:okPay(src.pay)?clone(src.pay):clone(DEF.pay),...(src.sent?{sent:1}:{})});
     if(o.months&&typeof o.months==='object'&&!Array.isArray(o.months)){ months={}; for(const k in o.months) if(mOk(k)&&o.months[k]&&typeof o.months[k]==='object') months[k]=mk(o.months[k]); }
     if(!months||!Object.keys(months).length) months={[MSTART]:mk(o)};
     if(Array.isArray(o.hols)&&o.hols.every(h=>h&&typeof h.id==='string'&&typeof h.n==='string'&&typeof h.y==='number'&&typeof h.m==='number')) s.hols=o.hols;
@@ -545,6 +551,7 @@ const SKEY='household-budget-v2-saved';
 const snapOf=s=>JSON.stringify(pers(s));
 function save(){ if(S.months[VM]) delete S.months[VM].v; try{localStorage.setItem(KEY,JSON.stringify(pers(S)));}catch(e){} if(typeof schedulePush==='function') schedulePush(); updateSaveState();}
 let openG=null, VIEW='all', EV='all', openM=null;
+const isSent=()=>!!(S.months[VM]&&S.months[VM].sent), editing=()=>EDIT&&VIEW!=='all'&&!isSent();
 const xf=(v=VIEW)=>v==='all'?0:(v==='J'?1:-1)*payCalc().send;
 const other=(v=VIEW)=>v==='J'?'Viv':'Julian';
 const xLab=(v=VIEW)=>xf(v)>=0?'Sent to '+other(v):'Received from '+other(v);
@@ -599,7 +606,7 @@ const delBtn=(e,n)=>`<button type="button" class="x" data-del="${e}" aria-label=
 function rowHTML(it,g){
   const e=esc(it.id), per=EV!=='all', f=fOf(EV), who=EV==='J'?'Julian':'Viv', other=EV==='J'?'Viv':'Julian';
   const nm=`<input class="nm" type="text" value="${esc(it.n)}" data-id="${e}" data-f="n" aria-label="Name of this line">`;
-  const can=ADDG.includes(g)&&(per||g==='fixed'), del=can?delBtn(e,it.n):'<span></span>';
+  const can=ADDG.includes(g)&&per, del=can?delBtn(e,it.n):'<span></span>';
   const amt=(field,val,label)=>`<label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${val}" data-id="${e}" data-f="${field}" aria-label="${esc(label)}"></label>`;
   if(g==='pay3'||g==='epot'){
     const sh=g==='pay3'?`<label class="chk"><input type="checkbox" data-id="${e}" data-f="sh"${it.sh?' checked':''}><span>Shared</span></label>`:'';
@@ -610,8 +617,8 @@ function rowHTML(it,g){
   return `<div class="row e3" data-row="${e}">${nm}${amt(f,it[f],it.n+', '+who+' per month')}${del}</div>`;
 }
 function groupCardHTML(g){
-  const per=EV!=='all', o=openG===g.k, canAdd=ADDG.includes(g.k)&&(per||g.k==='fixed');
-  const editable=per||g.k==='fixed';
+  const per=EV!=='all', o=openG===g.k, canAdd=ADDG.includes(g.k)&&per;
+  const editable=per;
   const list=S.items.filter(i=>i.g===g.k&&(!OWNG.includes(g.k)||!per||i.own===EV));
   const body=editable?list.map(it=>rowHTML(it,g.k)).join(''):viewLines(g.k,'all');
   return `<section class="gcard acc${o?' open':''}" data-g="${g.k}" style="--gc:var(${g.col})" aria-label="${g.n}">
@@ -622,7 +629,7 @@ function groupCardHTML(g){
 function renderGroups(){
   EV=VIEW;
   const inc=`<section class="card"><h2 style="margin:0 0 10px">Take-home pay this month</h2><div class="two"><div class="f"><label for="incJ">Julian</label><div class="in"><i>£</i><input id="incJ" data-k="incJ" type="number" inputmode="decimal" step="10"></div></div><div class="f"><label for="incV">Viv</label><div class="in"><i>£</i><input id="incV" data-k="incV" type="number" inputmode="decimal" step="10"></div></div></div></section>`;
-  const hint=EV==='all'?'<p class="hint" style="margin:0 2px">Combined adds up what is entered for Julian and for Viv. Change a person’s amounts in their own view. Household can be set here and is split 50/50.</p>':'';
+  const hint=EV==='all'?'<p class="hint" style="margin:0 2px">Combined adds up what is entered for Julian and for Viv. Change amounts in Julian’s or Viv’s view.</p>':'';
   const gs=GROUPS.filter(g=>EV!=='all'||!['pay3','epot'].includes(g.k)||S.items.some(i=>i.g===g.k));
   const cards=gs.map(groupCardHTML);
   const xfer=EV==='all'?'':`<section class="gcard acc xfer${openG==='xfer'?' open':''}" data-g="xfer" style="--gc:var(--c-xfer)" aria-label="Money moved between you"><header tabindex="0" role="button" aria-expanded="${openG==='xfer'}"><span class="dot"></span><div class="gn"><b id="xl"></b><span>From the Payday routine</span></div><div class="gt"><b class="num" id="xv"></b></div></header><button type="button" class="add" data-gopay>Edit in Payday routine</button></section>`;
@@ -662,7 +669,7 @@ $('#groups').addEventListener('click',e=>{
   }
 });
 $('#viewSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(!b) return; VIEW=b.dataset.view;
-  document.querySelectorAll('#viewSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); if(EDIT) renderGroups(); refresh(); });
+  document.querySelectorAll('#viewSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); renderGroups(); renderMbar(); refresh(); });
 let toastT=null;
 function toast(msg,label,fn){
   const t=$('#toast'); t.textContent=''; const s=document.createElement('span'); s.textContent=msg; t.appendChild(s);
@@ -722,7 +729,7 @@ dotEls.forEach((d,k)=>d.addEventListener('click',()=>pagesEl.scrollTo({left:k*pa
 setDots();
 let fitRaf=0;
 function fitBudget(){
-  if(EDIT&&TAB==='budget'){ document.body.classList.remove('fitb'); return; }
+  if(editing()&&TAB==='budget'){ document.body.classList.remove('fitb'); return; }
   const b=document.body, d=$('#donut'), dots=$('#dots'), tbar=document.querySelector('.tabbar');
   if((TAB==='pay'||TAB==='hol')&&window.innerWidth<=520){ b.classList.add('fitb'); b.classList.toggle('fitb',$('#p-'+TAB).getBoundingClientRect().bottom<=tbar.getBoundingClientRect().top-4); return; }
   if(TAB!=='budget'||window.innerWidth>520){ b.classList.remove('fitb'); return; }
@@ -831,17 +838,16 @@ function payRowHTML(it){
 }
 const hhOf=by=>S.items.filter(i=>i.g==='fixed'&&i[fOf(by)]>0);
 const hhShown=by=>hhOf(by).filter(i=>i.j!==i.v);
-const hhHidden=()=>S.items.filter(i=>i.g==='fixed'&&i.j===i.v&&i.j>0);
-function paySec(label,total,body){ return `<div class="psec"><span>${label}</span>${total===null?'':`<b class="num">${gbp2(total)}</b>`}</div>${body}`; }
+const SEP='<div class="psep"></div>';
 function renderPayRows(){
   ['J','V'].forEach(by=>{
-    const f=fOf(by), hh=hhShown(by), hid=hhHidden(), st=settleItems(VM).filter(i=>i.by===by), other=S.pay.items.filter(i=>i.by===by);
-    let h='';
-    if(hh.length||hid.length) h+=paySec('Household',hh.reduce((a,i)=>a+i[f],0),hh.map(i=>`<div class="line"><span>${esc(i.n)}</span><b class="num">${gbp2(i[f])}</b><span class="p"></span></div>`).join('')+(hid.length?`<div class="hint pnote">Not shown, the same on both sides: ${esc(hid.map(i=>i.n).join(', '))}</div>`:''));
-    h+=paySec('Holiday pot',null,`<div class="row e3"><span class="nm ro">Holiday pot</span><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${S.hp[by]||''}" placeholder="0" data-hp="${by}" aria-label="Holiday pot this month"${payOn()?'':' disabled'}></label><span></span></div>`);
-    if(st.length) h+=paySec('Pay in 3 repayments',st.reduce((a,i)=>a+i.a,0),st.map(i=>`<div class="line"><span>${esc(i.n)}</span><b class="num">${gbp2(i.a)}</b><span class="p"></span></div>`).join(''));
-    h+=paySec('Other',null,`<div class="prows" data-by="${by}">${other.map(payRowHTML).join('')}</div>`);
-    $('#payrows-'+by).innerHTML=h;
+    const f=fOf(by), hh=hhShown(by), st=settleItems(VM).filter(i=>i.by===by), other=S.pay.items.filter(i=>i.by===by), secs=[];
+    const ln=(n,a)=>`<div class="line"><span>${esc(n)}</span><b class="num">${gbp2(a)}</b><span class="p"></span></div>`;
+    if(hh.length) secs.push(hh.map(i=>ln(i.n,i[f])).join(''));
+    secs.push(`<div class="row e3"><span class="nm ro">Holiday pot</span><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${S.hp[by]||''}" placeholder="0" data-hp="${by}" aria-label="Holiday pot this month"${payOn()?'':' disabled'}></label><span></span></div>`);
+    if(st.length) secs.push(st.map(i=>ln(i.n,i.a)).join(''));
+    secs.push(`<div class="prows" data-by="${by}">${other.map(payRowHTML).join('')}</div>`);
+    $('#payrows-'+by).innerHTML=secs.join(SEP);
   });
 }
 function payParts(by){
@@ -857,13 +863,20 @@ function payCalc(){
 function renderPay(){
   const c=payCalc();
   $('#paytot-J').textContent=gbp2(c.tj); $('#paytot-V').textContent=gbp2(c.tv);
-  let head;
-  if(c.total<=0) head='<div class="msg">Fill in the budget’s Household lines, this month’s holiday pot and any other bills to see what to send.</div>';
-  else if(Math.abs(c.send)<0.005) head=`<div class="big">All square</div><div class="hint">You have each paid your share of ${gbp2(c.total)}. Nothing to send.</div>`;
-  else head=`<div class="hint">${c.send>0?'Julian sends Viv':'Viv sends Julian'}</div><div class="big">${gbp2(Math.abs(c.send))}</div>`;
+  const sent=isSent();
+  let mid;
+  if(c.total<=0) mid='<span class="sd">Fill in the figures first</span>';
+  else if(Math.abs(c.send)<0.005) mid='<b class="sa">All square</b>';
+  else mid=`<span class="sd">${c.send>0?'Julian sends Viv':'Viv sends Julian'}</span><b class="sa">${gbp2(Math.abs(c.send))}</b>`;
+  const head=`<div class="sendrow"><b class="st">What to send</b>${mid}<button type="button" class="sentbtn${sent?' on':''}" id="sentBtn" aria-pressed="${sent}">${sent?'✓ Sent':'Sent'}</button></div>`;
   $('#payHead').innerHTML=head;
   if(B){ updateXfer(); renderSummary(); renderDonut(); renderRule(); }
 }
+$('#payHead').addEventListener('click',e=>{
+  if(!e.target.closest('#sentBtn')) return;
+  const m=S.months[VM]; if(m.sent) delete m.sent; else { m.sent=1; EDIT=false; }
+  save(); renderPayRows(); renderPay(); renderMbar(); renderGroups(); if(typeof queueFit==='function') queueFit();
+});
 $('#p-pay').addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.hp){ S.hp[t.dataset.hp]=Math.max(0,parseFloat(t.value)||0); save(); renderPay(); return; }
@@ -1105,17 +1118,17 @@ $('#holAdd').addEventListener('click',()=>{
 })();
 
 /* ---------------- months ---------------- */
-const isPast=()=>mDiff(VM,mClamp(nowKey()))<0, payOn=()=>!isPast()||EDIT;
+const isPast=()=>mDiff(VM,mClamp(nowKey()))<0, payOn=()=>!isSent()&&(!isPast()||EDIT);
 function applyEdit(){
-  $('#view').hidden=EDIT; $('#groups').hidden=!EDIT; $('#p-pay').classList.toggle('locked',!payOn());
+  $('#view').hidden=editing(); $('#groups').hidden=!editing(); $('#p-pay').classList.toggle('locked',!payOn());
   document.querySelectorAll('#p-pay input').forEach(i=>{ i.disabled=!payOn()||!!i.closest('.row.pay')&&!i.dataset.pid; });
   const cb=$('#mEditCb'); if(cb) cb.checked=EDIT;
 }
 function renderMbar(){
   const nk=mClamp(nowKey()), d=mDiff(VM,nk), past=d<0;
   $('#mTitle').textContent=mName(VM);
-  $('#mSub').textContent=d===0?'This month':d===-1?(EDIT?'Last month · editing':'Last month · locked'):d===1?'Next month':past?(EDIT?'Past month · editing':'Past month · locked'):'Planned ahead';
-  $('#mEdit').hidden=(TAB==='pay'&&!past);
+  $('#mSub').textContent=isSent()?'Sent · locked':d===0?'This month':d===-1?(EDIT?'Last month · editing':'Last month · locked'):d===1?'Next month':past?(EDIT?'Past month · editing':'Past month · locked'):'Planned ahead';
+  $('#mEdit').hidden=isSent()||(TAB==='pay'&&!past)||(TAB==='budget'&&VIEW==='all');
   $('#mEditL').textContent=past&&!EDIT?'Unlock':EDIT?'Editing':'Allow edits';
   $('#mPrev').disabled=mIdx(VM)<=mIdx(MSTART); $('#mNext').disabled=mIdx(VM)>=mIdx(mMax());
   applyEdit();
@@ -1135,7 +1148,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.1', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.2', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());
@@ -1150,14 +1163,29 @@ async function rpc(fn,args){
 const BKEY='household-budget-base';
 function setBase(str){ SY.base=str; try{ localStorage.setItem(BKEY,str); }catch(e){} }
 SY.base=readLS(BKEY);
-function mergeData(sv,lc,bs){
-  const out=Object.assign({},sv), j=JSON.stringify;
-  for(const k in lc){
-    if(k==='months'){ out.months=Object.assign({},sv.months||{}); for(const m in lc.months){ if(j(lc.months[m])!==j((bs.months||{})[m])||!(m in out.months)) out.months[m]=lc.months[m]; } }
-    else if(j(lc[k])!==j(bs[k])) out[k]=lc[k];
+function m3(b,l,s){
+  const j=JSON.stringify, isO=x=>x&&typeof x==='object'&&!Array.isArray(x), ida=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object'&&typeof x.id==='string');
+  if(j(l)===j(b)) return s;
+  if(j(s)===j(b)||j(s)===j(l)) return l;
+  if(isO(l)&&isO(s)){
+    const bb=isO(b)?b:{}, o={};
+    for(const k of new Set([...Object.keys(s),...Object.keys(l)])){
+      const inL=k in l, inS=k in s, inB=k in bb;
+      if(!inL){ if(inB&&j(s[k])===j(bb[k])) continue; o[k]=s[k]; }
+      else if(!inS){ if(inB&&j(l[k])===j(bb[k])) continue; o[k]=l[k]; }
+      else o[k]=m3(bb[k],l[k],s[k]);
+    }
+    return o;
   }
-  return out;
+  if(ida(l)&&ida(s)){
+    const bb=ida(b)?b:[], idx=a=>new Map(a.map(x=>[x.id,x])), B=idx(bb), L=idx(l), Sv=idx(s), out=[];
+    for(const x of s){ if(!L.has(x.id)){ if(B.has(x.id)&&j(B.get(x.id))===j(x)) continue; out.push(x); } else out.push(m3(B.get(x.id),L.get(x.id),x)); }
+    for(const x of l) if(!Sv.has(x.id)){ if(B.has(x.id)&&j(B.get(x.id))===j(x)) continue; out.push(x); }
+    return out;
+  }
+  return l;
 }
+function mergeData(sv,lc,bs){ return m3(bs,lc,sv); }
 function adopt(data,rev){
   S=build(data); SY.rev=rev; syStore(); save0(); setBase(snapOf(S));
   renderGroups(); renderPayRows(); syncInputs(); refresh(); if(typeof renderPP==='function'&&ppDone) renderPP();
@@ -1186,9 +1214,9 @@ async function syncPushNow(first){
     const r=await rpc('budget_push',{p_code:SY.code,p_data:JSON.parse(snap),p_base_rev:first?0:SY.rev});
     if(r.ok){ SY.rev=r.rev; SY.dirty=false; syStore(); setBase(snap); syMsg('Synced'); }
     else if(r.error==='conflict'){
-      const base=SY.base?JSON.parse(SY.base):null, local=JSON.parse(snap), merged=base?mergeData(r.data,local,base):r.data;
-      adopt(merged,r.rev); setBase(snapOf(build(r.data)));
-      if(base&&JSON.stringify(merged)!==JSON.stringify(r.data)){ SY.dirty=true; syMsg('Merged, syncing…'); toast('Merged with changes from the other phone'); setTimeout(()=>syncPushNow(false),600); }
+      const base=SY.base?JSON.parse(SY.base):null, local=JSON.parse(snap), sv=JSON.parse(snapOf(build(r.data))), merged=base?mergeData(sv,local,base):sv;
+      adopt(merged,r.rev); setBase(JSON.stringify(sv));
+      if(base&&JSON.stringify(merged)!==JSON.stringify(sv)){ SY.dirty=true; syMsg('Merged, syncing…'); toast('Merged with changes from the other phone'); setTimeout(()=>syncPushNow(false),600); }
       else { SY.dirty=false; syMsg('Synced'); toast('Newer figures from the other phone were loaded'); }
     }
     else throw new Error(r.error||'bad');

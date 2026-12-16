@@ -295,14 +295,14 @@ html{overscroll-behavior-y:none}
 .xr{display:flex;gap:8px;align-items:center;padding-left:8px}.xr .amt{flex:1 1 0;min-width:0}.xr .amt.mo i{margin:0 0 0 2px;font-size:12px;white-space:nowrap}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex:none}.chk input{width:20px;height:20px;accent-color:var(--accent)}
 .xn{padding:0 8px;font-size:12.5px}
-.psep{height:16px}
+.psep{height:0;border-top:1px dashed #BFC6D2}
 #p-pay .psc>*,#p-pay .prows>*{border-top:1px solid var(--line)}
-#p-pay .psc:first-child>:first-child{border-top:0}
+#p-pay .psc>:first-child,#p-pay .psc>.prows>:first-child{border-top:0!important}
+#p-pay .amt input{text-align:right}
 #p-pay .prows{display:block}
-#p-pay .prows .row.pay:first-child{border-top:1px solid var(--line)}
 #p-pay .psc>.prows{border-top:0}
 #p-pay .line{grid-template-columns:minmax(0,1fr) auto 47px;gap:8px;padding:15px 0;font-size:16px}
-#p-pay .line .num{font-size:16px}
+#p-pay .line .num{font-size:16px;margin-right:4px}
 #p-pay .row.hp,#p-pay .row.pay{grid-template-columns:minmax(0,1fr) 104px 36px;padding:6px 0;gap:8px;border-radius:0}
 #p-pay .row.hp .nm,#p-pay .row.pay .nm{padding-left:0;border-radius:0}
 .paytop>.card:has(.sendrow){padding:14px 14px}
@@ -1164,7 +1164,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.9', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.10', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

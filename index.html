@@ -1180,7 +1180,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.12', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.13', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());
@@ -1267,6 +1267,12 @@ $('#syncConnect').addEventListener('click',async()=>{
 $('#syncNow').addEventListener('click',()=>syncPull(false));
 $('#syncOut').addEventListener('click',()=>{ SY.code=''; SY.rev=0; SY.dirty=false; clearTimeout(SY.timer); syStore(); syUI(); updateSaveState(); toast('Disconnected. Figures stay on this phone'); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&SY.code) syncPull(false); });
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ hiddenAt=Date.now(); return; }
+  const cur=mClamp(nowKey());
+  if(VM!==cur&&hiddenAt&&Date.now()-hiddenAt>10*60*1000) setMonth(cur);
+});
 window.addEventListener('online',()=>{ if(SY.code) (SY.dirty?syncPushNow(false):syncPull(false)); });
 renderAll(); setTab('budget'); syUI(); if(SY.code){ syMsg('Syncing…'); syncPull(true); }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){

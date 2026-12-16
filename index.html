@@ -415,6 +415,7 @@ html{overscroll-behavior-y:none}
     <div class="sheet-head"><h2>Edit holidays</h2><button type="button" class="icon-btn" id="holEditClose" aria-label="Close">×</button></div>
     <div class="sheet-body">
       <div class="seg" id="holEditYear" role="group" aria-label="Year"><button type="button" data-y="2026" aria-pressed="true">2026</button><button type="button" data-y="2027" aria-pressed="false">2027</button></div>
+      <div class="f" style="margin:10px 0"><label for="hcIn">Carried into this year’s pot</label><div class="in"><i>£</i><input id="hcIn" type="number" inputmode="decimal" step="10" placeholder="0"></div></div>
       <div class="stack" id="holEdit"></div>
       <button type="button" class="btn ghost block" id="holAdd">+ Add holiday</button>
     </div>
@@ -469,7 +470,7 @@ const mOk=k=>typeof k==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(k);
 const mClamp=k=>mIdx(k)<mIdx(MSTART)?MSTART:k;
 const mMax=()=>mFromIdx(mIdx(mClamp(nowKey()))+36);
 let VM=mClamp(nowKey()), EDIT=false;
-const DEF={"hols":[],"months":{},"plans":[],"pots":[],"incJ":0,"incV":0,"items":[{"id":"rent","g":"fixed","n":"Rent","a":0,"j":0,"v":0},{"id":"groc","g":"fixed","n":"Groceries","a":0,"j":0,"v":0},{"id":"ctax","g":"fixed","n":"Council tax","a":0,"j":0,"v":0},{"id":"elec","g":"fixed","n":"Electricity","a":0,"j":0,"v":0},{"id":"water","g":"fixed","n":"Water","a":0,"j":0,"v":0},{"id":"van","g":"fixed","n":"Van","a":0,"j":0,"v":0},{"id":"wifi","g":"fixed","n":"Wifi","a":0,"j":0,"v":0},{"id":"phone","g":"fixed","n":"Phone","a":0,"j":0,"v":0},{"id":"subs","g":"fixed","n":"Subscriptions","a":0,"j":0,"v":0},{"id":"hol","g":"holiday","n":"Holiday pot","a":0,"j":0,"v":0},{"id":"vshop","g":"fun","n":"Shopping","a":0,"j":0,"v":0},{"id":"dates","g":"fun","n":"Dates","a":0,"j":0,"v":0},{"id":"isaJ","g":"invest","n":"Monthly ISA","a":0,"j":0,"v":0,"to":"isaJ"},{"id":"nmx954ms64kq","g":"fixed","n":"Gym","a":0,"j":0,"v":0}],"ppL0":true,"ppL1":true,"ppL2":true,"ppL3":true,"ppSJ0":30000,"ppSV0":30000,"ppBJ0":0,"ppBV0":0,"ppSJ1":30000,"ppSV1":30000,"ppBJ1":0,"ppBV1":0,"ppSJ2":30000,"ppSV2":30000,"ppBJ2":0,"ppBV2":0,"ppSJ3":30000,"ppSV3":30000,"ppBJ3":0,"ppBV3":0,"bonMonth":1,"igBonJ":0,"igBonV":0,"igInc":100,"igTot":0,"igRen":10000,"igOpen":5000,"igYear":4000,"igCashW":24000,"igCost":7500,"igR1":6,"igR2":3,"igCR":4,"igGM":4,"pay":{"label":"2026-12","split":"equal","items":[{"id":"p-ctax","by":"J","n":"Council tax","a":0,"src":"ctax"},{"id":"p-elec","by":"J","n":"Electricity","a":0,"src":"elec"},{"id":"p-water","by":"J","n":"Water","a":0,"src":"water"},{"id":"p-wifi","by":"J","n":"Broadband","a":0,"src":"wifi"},{"id":"p-rent","by":"V","n":"Rent","a":0,"src":"rent"},{"id":"pmx93x4aq4qa","by":"J","n":"Holiday pot","a":0},{"id":"pmx93z03e7e8","by":"V","n":"Amazon orders","a":0},{"id":"pmx952b73568","by":"V","n":"Other","a":0}]}}
+const DEF={"hcarry":{},"hols":[],"months":{},"plans":[],"pots":[],"incJ":0,"incV":0,"items":[{"id":"rent","g":"fixed","n":"Rent","a":0,"j":0,"v":0},{"id":"groc","g":"fixed","n":"Groceries","a":0,"j":0,"v":0},{"id":"ctax","g":"fixed","n":"Council tax","a":0,"j":0,"v":0},{"id":"elec","g":"fixed","n":"Electricity","a":0,"j":0,"v":0},{"id":"water","g":"fixed","n":"Water","a":0,"j":0,"v":0},{"id":"van","g":"fixed","n":"Van","a":0,"j":0,"v":0},{"id":"wifi","g":"fixed","n":"Wifi","a":0,"j":0,"v":0},{"id":"phone","g":"fixed","n":"Phone","a":0,"j":0,"v":0},{"id":"subs","g":"fixed","n":"Subscriptions","a":0,"j":0,"v":0},{"id":"hol","g":"holiday","n":"Holiday pot","a":0,"j":0,"v":0},{"id":"vshop","g":"fun","n":"Shopping","a":0,"j":0,"v":0},{"id":"dates","g":"fun","n":"Dates","a":0,"j":0,"v":0},{"id":"isaJ","g":"invest","n":"Monthly ISA","a":0,"j":0,"v":0,"to":"isaJ"},{"id":"nmx954ms64kq","g":"fixed","n":"Gym","a":0,"j":0,"v":0}],"ppL0":true,"ppL1":true,"ppL2":true,"ppL3":true,"ppSJ0":30000,"ppSV0":30000,"ppBJ0":0,"ppBV0":0,"ppSJ1":30000,"ppSV1":30000,"ppBJ1":0,"ppBV1":0,"ppSJ2":30000,"ppSV2":30000,"ppBJ2":0,"ppBV2":0,"ppSJ3":30000,"ppSV3":30000,"ppBJ3":0,"ppBV3":0,"bonMonth":1,"igBonJ":0,"igBonV":0,"igInc":100,"igTot":0,"igRen":10000,"igOpen":5000,"igYear":4000,"igCashW":24000,"igCost":7500,"igR1":6,"igR2":3,"igCR":4,"igGM":4,"pay":{"label":"2026-12","split":"equal","items":[{"id":"p-ctax","by":"J","n":"Council tax","a":0,"src":"ctax"},{"id":"p-elec","by":"J","n":"Electricity","a":0,"src":"elec"},{"id":"p-water","by":"J","n":"Water","a":0,"src":"water"},{"id":"p-wifi","by":"J","n":"Broadband","a":0,"src":"wifi"},{"id":"p-rent","by":"V","n":"Rent","a":0,"src":"rent"},{"id":"pmx93x4aq4qa","by":"J","n":"Holiday pot","a":0},{"id":"pmx93z03e7e8","by":"V","n":"Amazon orders","a":0},{"id":"pmx952b73568","by":"V","n":"Other","a":0}]}}
 const PAYSPLITS=['equal','income'];
 const KEY='household-budget-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -620,9 +621,9 @@ function rowHTML(it,g){
   const can=ADDG.includes(g)&&per, del=can?delBtn(e,it.n):'<span></span>';
   const amt=(field,val,label)=>`<label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${val}" data-id="${e}" data-f="${field}" aria-label="${esc(label)}"></label>`;
   if(g==='pay3'||g==='epot'){
-    const sh=g==='pay3'?`<label class="chk"><input type="checkbox" data-id="${e}" data-f="sh"${it.sh?' checked':''}><span>Shared</span></label>`:'';
+    const sh=g==='pay3'?`<label class="chk"><input type="checkbox" data-id="${e}" data-f="sh" title="Shared" aria-label="Shared"${it.sh?' checked':''}></label>`:'';
     const note=``; const _unused=`<div class="hint xn">Months left after the current month. ${g==='pay3'?(it.sh?`Shared: ${who} pays up front, ${other} repays half next month in the Payday routine.`:`Only ${who}'s cost. Doesn't change the Payday routine.`):''}</div>`;
-    return `<div class="row xl" data-row="${e}"><div class="xt">${nm}${del}</div><div class="xr">${amt(f,it[f],it.n+' per month')}<div class="stp" role="group" aria-label="${esc(it.n)} months left after current"><div class="sc"><button type="button" data-step="-1" data-id="${e}" aria-label="One month fewer">−</button><b>${it.left??0}</b><button type="button" data-step="1" data-id="${e}" aria-label="One month more">+</button></div><i>months left after current</i></div>${sh}</div>${note}</div>`;
+    return `<div class="row xl" data-row="${e}"><div class="xt">${nm}${del}</div><div class="xr">${amt(f,it[f],it.n+' per month')}<div class="stp" role="group" aria-label="${esc(it.n)} months left after current"><div class="sc"><button type="button" data-step="-1" data-id="${e}" aria-label="One month fewer">−</button><b>${it.left??0}</b><button type="button" data-step="1" data-id="${e}" aria-label="One month more">+</button></div></div>${sh}</div>${note}</div>`;
   }
   if(!per) return `<div class="row e3" data-row="${e}">${nm}${amt('a',it.j+it.v,it.n+' per month')}${del}</div>`;
   return `<div class="row e3" data-row="${e}">${nm}${amt(f,it[f],it.n+', '+who+' per month')}${del}</div>`;
@@ -1037,14 +1038,14 @@ function hBar(h,max,cls){ return `<span class="sbar${cls||''}" aria-hidden="true
 function potCard(y,spent){
   const pot=holPot(y), left=pot-spent;
   if(pot<=0) return `<section class="card htot"><div class="hl">Holiday pot ${y}</div><div class="hs">Add a monthly amount to Holiday pot in the budget to see what is left for the year.</div></section>`;
-  return `<section class="card htot"><div class="hl">${left>=0?'Left in the holiday pot':'Over the holiday pot by'}</div><div class="big num">${gbp(Math.abs(left))}</div><span class="sbar lg" aria-hidden="true"><i style="width:${Math.min(100,spent/pot*100)}%;background:var(--c-holiday)"></i></span><div class="mini"><div><span class="l">Estimated pot</span><b class="num">${gbp(pot)}</b></div><div><span class="l">Spent</span><b class="num">${gbp(spent)}</b></div></div><div class="hs">The Holiday pot in your monthly budget over 12 months${y+'-01'<MSTART?', using December 2026’s amount for earlier months':''}${holCarry(y)>0?`, plus ${gbp(holCarry(y))} from December 2026’s holiday pot`:''}.</div></section>`;
+  return `<section class="card htot"><div class="hl">${left>=0?'Left in the holiday pot':'Over the holiday pot by'}</div><div class="big num">${gbp(Math.abs(left))}</div><span class="sbar lg" aria-hidden="true"><i style="width:${Math.min(100,spent/pot*100)}%;background:var(--c-holiday)"></i></span><div class="mini"><div><span class="l">Estimated pot</span><b class="num">${gbp(pot)}</b></div><div><span class="l">Spent</span><b class="num">${gbp(spent)}</b></div></div><div class="hs">The Holiday pot in your monthly budget over 12 months${y+'-01'<MSTART?', using December 2026’s amount for earlier months':''}${holCarry(y)>0?`, plus ${gbp(holCarry(y))} carried in`:''}.</div></section>`;
 }
 function holPot(y){
   const tmp={months:Object.assign({},S.months)}; let pot=0;
   for(let m=1;m<=12;m++){ let k=y+'-'+String(m).padStart(2,'0'); if(k<MSTART) k=MSTART; ensureMonth(tmp,k); pot+=(tmp.months[k].items||[]).filter(i=>i.g==='holiday').reduce((a,i)=>a+(i.j||0)+(i.v||0),0); }
   return pot+holCarry(y);
 }
-const holCarry=y=>{ if(y!==2027) return 0; const m=S.months['2026-12']; return m&&m.hp?(m.hp.J||0):0; };
+const holCarry=y=>Math.max(0,Number(S.hcarry&&S.hcarry[y])||0);
 function renderHol(){
   const list=holsOf(HY);
   if(HSEL!=='all'&&!list.some(h=>h.id===HSEL)) HSEL='all';
@@ -1080,7 +1081,9 @@ function holEditCard(h){
   ${HCATS.map(c=>amt(c.n,c.k)).join('')}
   <button type="button" class="btn danger" data-hdel="${e}">Delete holiday</button></div></section>`;
 }
+$('#hcIn').addEventListener('input',e=>{ const v=Math.max(0,parseFloat(e.target.value)||0); if(!S.hcarry||typeof S.hcarry!=='object') S.hcarry={}; if(v) S.hcarry[EY]=v; else delete S.hcarry[EY]; save(); renderHol(); });
 function renderHolEdit(){
+  $('#hcIn').value=(S.hcarry&&S.hcarry[EY])||'';
   document.querySelectorAll('#holEditYear button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.y)===EY)));
   $('#holEdit').innerHTML=holsOf(EY).map(holEditCard).join('')||'<p class="hint" style="margin:0">No holidays for this year yet.</p>';
 }
@@ -1185,7 +1188,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.15', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.16', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

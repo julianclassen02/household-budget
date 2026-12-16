@@ -182,7 +182,7 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .plrow{display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:8px 0}
 .plrow .y{font:600 14px var(--body)}.plrow .t{font:600 14px var(--body);text-align:right}.plrow .t small{display:block;font:400 11px var(--body);color:var(--muted)}
 .pb{display:flex;height:38px;border-radius:10px;overflow:hidden;background:var(--paper)}
-.pb span{display:flex;align-items:center;justify-content:center;font:600 12px var(--body);min-width:0;overflow:hidden;white-space:nowrap}
+.pb span{padding:0 4px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:600 12px var(--body);min-width:0;overflow:hidden;white-space:nowrap}
 @media(max-width:640px){.plrow{grid-template-columns:36px minmax(0,1fr) 70px}}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .facts.pp .fact:last-child{grid-column:1/-1}
@@ -841,8 +841,9 @@ function renderPP(){
   const SEG=[['Renovations','cRen','var(--pot-reno)'],['Buying costs','cBuy','var(--pot-buy)'],['Long term','cLeft','var(--pot-long)'],['Cash ISA (LISA top-up)','cCash','var(--pot-cash)']];
   $('#ppLeg').innerHTML=SEG.map(s=>`<span><i class="sw" style="background:${s[2]}"></i>${s[0]}</span>`).join('');
   $('#ppBars').innerHTML=yrs.map((y,i)=>{ const k=i*12, t=tot(y);
-    const segs=SEG.map(s=>{ const v=R[s[1]][k], w=v/mxT*100; return v>0.5?`<span title="${s[0]}: ${gbp(v)} a month" style="width:${w}%;background:${s[2]};color:var(--on-pastel)">${w>11?gbp(v):''}</span>`:''; }).join('');
+    const segs=SEG.map(s=>{ const v=R[s[1]][k], w=v/t*100; return v>0.5?`<span data-l="${gbp(v)}" title="${s[0]}: ${gbp(v)} a month" style="width:${w}%;background:${s[2]};color:var(--on-pastel)"></span>`:''; }).join('');
     return `<div class="plrow"><div class="y num">${y}</div><div class="pb" style="width:${t/mxT*100}%;min-width:0">${segs}</div><div class="t num">${gbp(t)}<small>a month</small></div></div>`; }).join('');
+  fitPL();
   const sum=a=>a.reduce((x,y)=>x+y,0), buyP=sum(R.cBuy), lisaPaid=R.own[N]-2000, lisaBon=R.bon[N]+2000, allBon=lisaBon, allTot=R.lisa[N]+R.lb[N]+R.ms[N]+R.lo[N];
   $('#ppEnd').innerHTML=tile('--pot-lisa','LISAs (deposit)',gbp(R.lisa[N]),`${gbp(lisaPaid)} paid in, ${gbp(lisaBon)} bonus, ${gbp(R.lisa[N]-R.own[N]-R.bon[N])} interest`)+
     tile('--pot-buy','Buying costs',gbp(R.lb[N]),`${gbp(buyP)} paid in, ${gbp(R.lb[N]-buyP)} interest`)+
@@ -862,6 +863,9 @@ function refresh(){
   calc(); renderSummary(); renderView(); if(typeof renderHol==='function') renderHol(); if(typeof queueFit==='function') queueFit(); renderGroupTotals(); renderDonut(); renderRule(); renderPay(); updateSaveState();
 }
 
+
+function fitPL(){ document.querySelectorAll('#ppBars .pb span').forEach(sp=>{ sp.textContent=sp.dataset.l; if(sp.clientWidth&&sp.scrollWidth>sp.clientWidth) sp.textContent=''; }); }
+if('ResizeObserver' in window){ const _r=new ResizeObserver(fitPL); document.addEventListener('DOMContentLoaded',()=>{ const e=document.getElementById('ppBars'); if(e) _r.observe(e); }); window.addEventListener('load',()=>{ const e=document.getElementById('ppBars'); if(e) _r.observe(e); }); }
 /* ---------------- holidays ---------------- */
 const HCATS=[{k:'t',n:'Travel',col:'--h-travel'},{k:'a',n:'Accommodation',col:'--h-acc'},{k:'c',n:'Cattery',col:'--h-cat'},{k:'g',n:'General',col:'--h-gen'}];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -941,7 +945,7 @@ $('#holAdd').addEventListener('click',()=>{
 });
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='1.17', APP_DATE='16 Dec 2026';
+const APP_VERSION='1.18', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

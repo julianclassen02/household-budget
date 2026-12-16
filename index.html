@@ -530,7 +530,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------------- budget maths ---------------- */
 function derived(key){
   const out=[];
-  for(const p of S.plans){ const i=mDiff(key,p.from); if(i>=0&&i<p.cnt&&p.a>0) out.push({id:'p:'+p.id,g:'pay3',n:p.n+' ('+(i+1)+' of '+p.cnt+')',a:p.a,j:p.a/2,v:p.a/2,by:p.by}); }
+  for(const p of S.plans){ const i=mDiff(key,p.from); if(i>=0&&i<p.cnt&&p.a>0) out.push({id:'p:'+p.id,g:'pay3',n:p.n+' ('+(i+1)+' of '+p.cnt+')',a:p.a,j:p.by==='J'?p.a:0,v:p.by==='V'?p.a:0,by:p.by}); }
   for(const p of S.pots){ const i=mDiff(key,p.from), rem=Math.max(0,p.target-p.bal); if(i<0||p.pm<=0||rem<=0) continue; const a=Math.min(p.pm,Math.max(0,rem-i*p.pm)); if(a>0.004) out.push({id:'t:'+p.id,g:'epot',n:p.n+' top-up',a,j:p.who==='J'?a:0,v:p.who==='V'?a:0}); }
   return out;
 }
@@ -781,10 +781,10 @@ function payRowHTML(it){
   return `<div class="row pay" data-rid="${esc(it.id)}"><button type="button" class="dh" aria-label="Drag to reorder ${esc(it.n)}"><svg viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></button><input class="nm" type="text" value="${esc(it.n)}" data-pid="${esc(it.id)}" data-f="n" aria-label="Name of this bill"${d}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${it.a}" data-pid="${esc(it.id)}" data-f="a" aria-label="${esc(it.n)} this month"${d}></label><button type="button" class="x" data-pdel="${esc(it.id)}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
 }
 function renderPayRows(){
-  ['J','V'].forEach(by=>{$('#payrows-'+by).innerHTML=S.pay.items.filter(i=>i.by===by).map(payRowHTML).join('')+derived(VM).filter(i=>i.g==='pay3'&&i.by===by).map(i=>`<div class="row pay"><span></span><input class="nm" type="text" value="${esc(i.n)}" disabled aria-label="Instalment"><label class="amt"><i>£</i><input type="number" value="${i.a}" disabled aria-label="${esc(i.n)}"></label><span></span></div>`).join('');});
+  ['J','V'].forEach(by=>{$('#payrows-'+by).innerHTML=S.pay.items.filter(i=>i.by===by).map(payRowHTML).join('')+'';});
 }
 function payCalc(){
-  const it=S.pay.items.concat(derived(VM).filter(i=>i.g==='pay3')), sum=by=>it.filter(i=>i.by===by).reduce((a,i)=>a+i.a,0);
+  const it=S.pay.items, sum=by=>it.filter(i=>i.by===by).reduce((a,i)=>a+i.a,0);
   const pj=sum('J'), pv=sum('V'), total=pj+pv, inc=S.incJ+S.incV;
   const shJ=0.5;
   const fairJ=total*shJ, fairV=total-fairJ;
@@ -1079,7 +1079,7 @@ const numIn=(id,f,v,step)=>`<div class="in"><i>£</i><input id="${id}-${f}" type
 function planCard(p){ const e=esc(p.id);
   return `<section class="pcard" data-card="${e}">${fld(e,'n','Name',`<div class="in"><input id="${e}-n" type="text" value="${esc(p.n)}" data-pl="${e}" data-f="n"></div>`)}
   <div class="two">${fld(e,'a','Each payment',numIn(e,'a',p.a))}${fld(e,'cnt','Payments',`<div class="in"><input id="${e}-cnt" type="number" inputmode="numeric" min="1" max="60" value="${p.cnt}" data-pl="${e}" data-f="cnt"></div>`)}</div>
-  <div class="two">${fld(e,'from','First payment',`<div class="in"><select id="${e}-from" data-pl="${e}" data-f="from">${pMonthOpts(p.from)}</select></div>`)}${fld(e,'by','Paid by',`<div class="in"><select id="${e}-by" data-pl="${e}" data-f="by"><option value="J"${p.by==='J'?' selected':''}>Julian</option><option value="V"${p.by==='V'?' selected':''}>Viv</option></select></div>`)}</div>
+  <div class="two">${fld(e,'from','First payment',`<div class="in"><select id="${e}-from" data-pl="${e}" data-f="from">${pMonthOpts(p.from)}</select></div>`)}${fld(e,'by','Whose cost',`<div class="in"><select id="${e}-by" data-pl="${e}" data-f="by"><option value="J"${p.by==='J'?' selected':''}>Julian</option><option value="V"${p.by==='V'?' selected':''}>Viv</option></select></div>`)}</div>
   <div class="sum" data-sum="${e}">${esc(planSum(p))}</div><button type="button" class="btn danger" data-xplan="${e}">Delete</button></section>`; }
 function potCard(p){ const e=esc(p.id);
   return `<section class="pcard" data-card="${e}">${fld(e,'n','Name',`<div class="in"><input id="${e}-n" type="text" value="${esc(p.n)}" data-pt="${e}" data-f="n"></div>`)}
@@ -1120,7 +1120,7 @@ $('#planAdd').addEventListener('click',()=>{ const id=uid('i'); S.plans.push({id
 $('#potAdd').addEventListener('click',()=>{ const id=uid('t'); S.pots.push({id,n:'Emergency pot',who:'J',target:500,bal:500,pm:0,from:mClamp(nowKey())}); save(); renderPlans(); refresh(); const el=document.getElementById(id+'-n'); if(el){ el.scrollIntoView({block:'center'}); el.focus(); el.select(); } });
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='2.3', APP_DATE='16 Dec 2026';
+const APP_VERSION='2.4', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

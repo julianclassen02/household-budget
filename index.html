@@ -342,7 +342,7 @@ html{overscroll-behavior-y:none}
       <button type="button" data-view="all" aria-pressed="true">Combined</button><button type="button" data-view="J" aria-pressed="false">Julian</button><button type="button" data-view="V" aria-pressed="false">Viv</button>
     </div>
     <div class="pages" id="pages">
-      <div class="pg" id="pgA"><div class="kpis" id="sum"></div><div class="stack" id="view"></div><div class="stack" id="groups" hidden></div></div>
+      <div class="pg" id="pgA"><div class="kpis" id="sum"></div><div class="stack" id="view"></div><div class="stack" id="groups" hidden></div><div id="applyWrap" hidden><button type="button" class="btn ghost block" id="applyLater">Apply to later months</button><div class="hint" style="margin-top:6px">Copies this month’s budget lines and take-home pay into every later month. Payday bills and Sent months are left alone.</div></div></div>
       <div class="pg" id="pgB">
         <section class="card">
           <h2>Where the money goes</h2>
@@ -1136,7 +1136,7 @@ $('#holAdd').addEventListener('click',()=>{
 /* ---------------- months ---------------- */
 const isPast=()=>mDiff(VM,mClamp(nowKey()))<0, payOn=()=>!isSent()&&(!isPast()||EDIT);
 function applyEdit(){
-  $('#view').hidden=editing(); $('#groups').hidden=!editing(); $('#p-pay').classList.toggle('locked',!payOn());
+  $('#view').hidden=editing(); $('#groups').hidden=!editing(); $('#applyWrap').hidden=!editing(); $('#p-pay').classList.toggle('locked',!payOn());
   document.querySelectorAll('#p-pay input').forEach(i=>{ i.disabled=!payOn()||!!i.closest('.row.pay')&&!i.dataset.pid; });
   const cb=$('#mEditCb'); if(cb) cb.checked=EDIT;
 }
@@ -1150,6 +1150,22 @@ function renderMbar(){
   applyEdit();
 }
 function renderAll(){ renderGroups(); renderPayRows(); syncInputs(); refresh(); if(typeof queueFit==='function') queueFit(); }
+let applyArm=null;
+$('#applyLater').addEventListener('click',()=>{
+  const b=$('#applyLater');
+  if(!applyArm){ b.textContent='Tap again to apply to all later months'; applyArm=setTimeout(()=>{ applyArm=null; b.textContent='Apply to later months'; },4000); return; }
+  clearTimeout(applyArm); applyArm=null; b.textContent='Apply to later months';
+  commit(S); const src=S.months[VM], nx=mFromIdx(mIdx(VM)+1);
+  if(mIdx(nx)>mIdx(mMax())){ toast('No later months to update'); return; }
+  ensureMonth(S,nx); let n=0;
+  for(const k of Object.keys(S.months)){
+    if(mIdx(k)<=mIdx(VM)) continue; const m=S.months[k];
+    if(m.sent) continue;
+    if(m.v&&k!==nx){ delete S.months[k]; continue; }
+    const r=rollMonth(src,mDiff(k,VM)); m.items=r.items; m.st=r.st; m.incJ=r.incJ; m.incV=r.incV; delete m.v; n++;
+  }
+  save(); toast('Applied to '+n+' later month'+(n===1?'':'s'));
+});
 function setMonth(k){
   commit(S); const nx=mFromIdx(mIdx(k)+1); for(const x in S.months) if(S.months[x].v&&x!==k&&x!==nx) delete S.months[x];
   VM=k; EDIT=false; link(S); sel=null; renderAll();
@@ -1164,7 +1180,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.11', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.12', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

@@ -1037,13 +1037,14 @@ function hBar(h,max,cls){ return `<span class="sbar${cls||''}" aria-hidden="true
 function potCard(y,spent){
   const pot=holPot(y), left=pot-spent;
   if(pot<=0) return `<section class="card htot"><div class="hl">Holiday pot ${y}</div><div class="hs">Add a monthly amount to Holiday pot in the budget to see what is left for the year.</div></section>`;
-  return `<section class="card htot"><div class="hl">${left>=0?'Left in the holiday pot':'Over the holiday pot by'}</div><div class="big num">${gbp(Math.abs(left))}</div><span class="sbar lg" aria-hidden="true"><i style="width:${Math.min(100,spent/pot*100)}%;background:var(--c-holiday)"></i></span><div class="mini"><div><span class="l">Estimated pot</span><b class="num">${gbp(pot)}</b></div><div><span class="l">Spent</span><b class="num">${gbp(spent)}</b></div></div><div class="hs">The Holiday pot in your monthly budget over 12 months${y+'-01'<MSTART?', using December 2026’s amount for earlier months':''}.</div></section>`;
+  return `<section class="card htot"><div class="hl">${left>=0?'Left in the holiday pot':'Over the holiday pot by'}</div><div class="big num">${gbp(Math.abs(left))}</div><span class="sbar lg" aria-hidden="true"><i style="width:${Math.min(100,spent/pot*100)}%;background:var(--c-holiday)"></i></span><div class="mini"><div><span class="l">Estimated pot</span><b class="num">${gbp(pot)}</b></div><div><span class="l">Spent</span><b class="num">${gbp(spent)}</b></div></div><div class="hs">The Holiday pot in your monthly budget over 12 months${y+'-01'<MSTART?', using December 2026’s amount for earlier months':''}${holCarry(y)>0?`, plus ${gbp(holCarry(y))} from December 2026’s holiday pot`:''}.</div></section>`;
 }
 function holPot(y){
   const tmp={months:Object.assign({},S.months)}; let pot=0;
   for(let m=1;m<=12;m++){ let k=y+'-'+String(m).padStart(2,'0'); if(k<MSTART) k=MSTART; ensureMonth(tmp,k); pot+=(tmp.months[k].items||[]).filter(i=>i.g==='holiday').reduce((a,i)=>a+(i.j||0)+(i.v||0),0); }
-  return pot;
+  return pot+holCarry(y);
 }
+const holCarry=y=>{ if(y!==2027) return 0; const m=S.months['2026-12']; return m&&m.hp?(m.hp.J||0):0; };
 function renderHol(){
   const list=holsOf(HY);
   if(HSEL!=='all'&&!list.some(h=>h.id===HSEL)) HSEL='all';
@@ -1184,7 +1185,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.14', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.15', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

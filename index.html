@@ -14,7 +14,7 @@ if(window.top===window&&window.innerWidth>700&&!/[?&](desktop|app)\b/.test(locat
   --paper:#F6F7F9; --card:#FFFFFF; --ink:#14213D; --muted:#6B7488; --line:#E1E5EC;
   --accent:#14213D; --accent-ink:#FFFFFF; --accent-soft:#E8ECF3;
   --j:#14213D; --v:#C9503C; --v-soft:#FBE3DE;
-  --c-fixed:#14213D; --c-holiday:#E3C58B; --c-fun:#F2705C; --c-invest:#5B7FA6; --c-xfer:#8E96A8; --c-p3:#B59A8A; --c-pot:#4E9F9A; --h-travel:#5B7FA6; --h-acc:#14213D; --h-cat:#F2705C; --h-gen:#E3C58B;
+  --c-fixed:#14213D; --c-holiday:#E3C58B; --c-fun:#F2705C; --c-invest:#5B7FA6; --c-xfer:#8E96A8; --c-pers:#3E557F; --c-p3:#B59A8A; --c-pot:#4E9F9A; --h-travel:#5B7FA6; --h-acc:#14213D; --h-cat:#F2705C; --h-gen:#E3C58B;
   --pot-lisa:#14213D; --pot-cash:#5B7FA6; --pot-buy:#F2705C; --pot-reno:#E3C58B; --pot-long:#8E96A8;
   --on-lisa:#FFFFFF; --on-pastel:#14213D;
   --good:#1F7A4D; --warn:#8A5A0F; --warn-soft:#F6E8CC; --bad:#B0303F;
@@ -28,7 +28,7 @@ if(window.top===window&&window.innerWidth>700&&!/[?&](desktop|app)\b/.test(locat
     --paper:#0E1422; --card:#161E31; --ink:#EEF1F7; --muted:#98A2B8; --line:#27314A;
     --accent:#7FA3D1; --accent-ink:#0E1422; --accent-soft:#1D2740;
     --j:#7FA3D1; --v:#F59A8A; --v-soft:#3A2326;
-    --c-p3:#C9AE9E; --c-pot:#6FC0BA; --c-fixed:#8FB0D8; --c-holiday:#E3C58B; --c-fun:#F2705C; --c-invest:#5F86B3; --h-acc:#8FB0D8; --h-travel:#5F86B3; --h-cat:#F2705C; --h-gen:#E3C58B;
+    --c-pers:#A9BCD9; --c-p3:#C9AE9E; --c-pot:#6FC0BA; --c-fixed:#8FB0D8; --c-holiday:#E3C58B; --c-fun:#F2705C; --c-invest:#5F86B3; --h-acc:#8FB0D8; --h-travel:#5F86B3; --h-cat:#F2705C; --h-gen:#E3C58B;
     --pot-lisa:#8FB0D8; --pot-cash:#5F86B3; --on-lisa:#0E1422;
     --good:#6FD39C; --warn:#F0B45A; --warn-soft:#3A2A10; --bad:#FF8F9A;
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
@@ -432,14 +432,15 @@ html{overscroll-behavior-y:none}
 <script>
 /* ---------------- state ---------------- */
 const GROUPS=[
- {k:'fixed',n:'Fixed costs',h:'Rent, bills and groceries',col:'--c-fixed'},
+ {k:'fixed',n:'Household',h:'Rent, bills and groceries, always 50/50',col:'--c-fixed'},
+ {k:'pers',n:'Personal',h:'Van, gym, phone and subscriptions',col:'--c-pers'},
  {k:'holiday',n:'Holiday pot',h:'Set aside each month for holidays',col:'--c-holiday'},
  {k:'fun',n:'Fun',h:'Shopping, dates and treats',col:'--c-fun'},
  {k:'invest',n:'Investing',h:'Stocks and LISA',col:'--c-invest'},
  {k:'pay3',n:'Pay in 3',h:'Instalments that end on their own',col:'--c-p3'},
  {k:'epot',n:'Emergency pots',h:'Topping a pot back up',col:'--c-pot'}
 ];
-const BASE=GROUPS.slice(0,4), DER=GROUPS.slice(4), GKEYS=BASE.map(g=>g.k), ALLK=GROUPS.map(g=>g.k);
+const BASE=GROUPS.slice(0,5), DER=GROUPS.slice(5), GKEYS=BASE.map(g=>g.k), ALLK=GROUPS.map(g=>g.k);
 const MFULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MSTART='2026-12';
 const mkOf=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
@@ -457,7 +458,9 @@ const DEF={"hols":[],"months":{},"plans":[],"pots":[],"incJ":0,"incV":0,"items":
 const PAYSPLITS=['equal','income'];
 const KEY='household-budget-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
+const HOUSE_IDS=['rent','groc','ctax','elec','water','wifi'];
 function normMonth(m){
+  if(!m.sp){ m.items=m.items.map(i=>i.g==='fixed'&&!HOUSE_IDS.includes(i.id)?{...i,g:'pers'}:i); m.sp=1; }
   m.items=m.items.map(i=>({id:i.id,g:i.g,n:i.n,a:i.a,j:typeof i.j==='number'?i.j:i.a/2,v:typeof i.v==='number'?i.v:i.a/2,...(i.g==='invest'?{to:TOS.some(t=>t[0]===i.to)?i.to:'cash'}:{})}));
   m.pay.items=m.pay.items.map(i=>({id:i.id,by:i.by,n:i.n,a:i.a,...(i.src?{src:i.src}:{})}));
   m.incJ=Math.max(0,Number(m.incJ)||0); m.incV=Math.max(0,Number(m.incV)||0);
@@ -490,7 +493,7 @@ function build(o){
     for(const k in DEF){ if(SKIP.includes(k)) continue; if(k in o && typeof o[k]===typeof DEF[k]) s[k]=o[k]; }
     const okItems=a=>Array.isArray(a)&&a.length&&a.every(i=>i&&typeof i.id==='string'&&typeof i.n==='string'&&typeof i.a==='number'&&GKEYS.includes(i.g));
     const okPay=p=>p&&typeof p==='object'&&Array.isArray(p.items)&&typeof p.label==='string'&&PAYSPLITS.includes(p.split)&&p.items.every(i=>i&&typeof i.id==='string'&&typeof i.n==='string'&&typeof i.a==='number'&&(i.by==='J'||i.by==='V'));
-    const mk=src=>({items:okItems(src.items)?clone(src.items):clone(DEF.items),incJ:typeof src.incJ==='number'?src.incJ:0,incV:typeof src.incV==='number'?src.incV:0,pay:okPay(src.pay)?clone(src.pay):clone(DEF.pay)});
+    const mk=src=>({sp:src.sp?1:0,items:okItems(src.items)?clone(src.items):clone(DEF.items),incJ:typeof src.incJ==='number'?src.incJ:0,incV:typeof src.incV==='number'?src.incV:0,pay:okPay(src.pay)?clone(src.pay):clone(DEF.pay)});
     if(o.months&&typeof o.months==='object'&&!Array.isArray(o.months)){ months={}; for(const k in o.months) if(mOk(k)&&o.months[k]&&typeof o.months[k]==='object') months[k]=mk(o.months[k]); }
     if(!months||!Object.keys(months).length) months={[MSTART]:mk(o)};
     if(Array.isArray(o.hols)&&o.hols.every(h=>h&&typeof h.id==='string'&&typeof h.n==='string'&&typeof h.y==='number'&&typeof h.m==='number')) s.hols=o.hols;
@@ -547,7 +550,7 @@ function calc(){
     g[it.g]+=it.a; gJ[it.g]+=it.j; gV[it.g]+=it.v;
     if(it.g==='invest'){ if(it.to==='isaJ') j+=it.a; else if(it.to==='isaV') v+=it.a; else if(it.to==='lisaJ') lj+=it.a; else if(it.to==='lisaV') lv+=it.a; else c+=it.a; }
   }
-  const income=S.incJ+S.incV, spend=g.fixed+g.holiday+g.fun+g.pay3, saved=g.invest+g.epot, planned=spend+saved;
+  const income=S.incJ+S.incV, spend=g.fixed+g.pers+g.holiday+g.fun+g.pay3, saved=g.invest+g.epot, planned=spend+saved;
   B={g,gJ,gV,j,v,lj,lv,c,income,spend,saved,planned,left:income-planned};
 }
 
@@ -558,8 +561,8 @@ function pctTxt(it){const x=EV==='J'?it.j:it.v; return (mis(it)?'⚠ ':'')+(it.a
 function rowHTML(it){
   const e=esc(it.id), nm=`<input class="nm" type="text" value="${esc(it.n)}" data-id="${e}" data-f="n" aria-label="Name of this line">`;
   if(EV==='all') return `<div class="row ov" data-row="${e}">${nm}<span class="wn" data-w="${e}" title="${esc(wInfo(it))}">${mis(it)?'⚠':''}</span><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${it.a}" data-id="${e}" data-f="a" aria-label="${esc(it.n)} per month"></label><button type="button" class="x" data-del="${e}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
-  const f=EV==='J'?'j':'v';
-  return `<div class="row pf" data-row="${e}">${nm}<label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${it[f]}" data-id="${e}" data-f="${f}" aria-label="${esc(it.n)}, ${EV==='J'?'Julian':'Viv'} per month"></label><span class="pct${mis(it)?' w':''}" data-pct="${e}" title="${esc(wInfo(it))}">${pctTxt(it)}</span></div>`;
+  const f=EV==='J'?'j':'v', dis=it.g==='fixed'?' disabled':'';
+  return `<div class="row pf" data-row="${e}">${nm}<label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${it[f]}" data-id="${e}" data-f="${f}"${dis} aria-label="${esc(it.n)}, ${EV==='J'?'Julian':'Viv'} per month"></label><span class="pct${mis(it)?' w':''}" data-pct="${e}" title="${esc(wInfo(it))}">${pctTxt(it)}</span></div>`;
 }
 function updateRows(){
   S.items.forEach(it=>{
@@ -584,7 +587,9 @@ function renderGroups(){
 $('#groups').addEventListener('input',e=>{
   const t=e.target, id=t.dataset.id, f=t.dataset.f; if(!id) return;
   const it=S.items.find(i=>i.id===id); if(!it) return;
-  if(f==='n') it.n=t.value; else if(f==='a') it.a=Math.max(0,parseFloat(t.value)||0);
+  if(f==='n') it.n=t.value;
+  else if(f==='a'){ const old=it.a, ok=!mis(it), r=old>0?it.j/old:.5; it.a=Math.max(0,parseFloat(t.value)||0);
+    if(it.g==='fixed'){ it.j=it.v=it.a/2; } else if(ok){ it.j=Math.round(it.a*r*100)/100; it.v=Math.max(0,it.a-it.j); } }
   else if(f==='j'){ it.j=Math.max(0,parseFloat(t.value)||0); it.v=Math.max(0,it.a-it.j); }
   else if(f==='v'){ it.v=Math.max(0,parseFloat(t.value)||0); it.j=Math.max(0,it.a-it.v); }
   save(); refresh(); updateRows();
@@ -716,7 +721,7 @@ const tile=(cls,l,v,s)=>`<div class="fact"><div class="l">${cls?`<i style="backg
 
 /* ---------------- render: budget ---------------- */
 function viewNums(){
-  const G=vg(), x=xf(), out=Math.max(0,x), inn=Math.max(0,-x), inc=vinc()+inn, pl=G.fixed+G.holiday+G.fun+G.invest+G.pay3+G.epot+out;
+  const G=vg(), x=xf(), out=Math.max(0,x), inn=Math.max(0,-x), inc=vinc()+inn, pl=G.fixed+G.pers+G.holiday+G.fun+G.invest+G.pay3+G.epot+out;
   return {G,x,out,inn,inc,pl,lf:inc-pl};
 }
 function renderSummary(){
@@ -771,7 +776,7 @@ $('#donut').addEventListener('click',e=>{ const c=e.target.closest('.sl'); const
 $('#donut').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sl')){ e.preventDefault(); const n=e.target.dataset.n; sel=n!==sel?n:null; renderDonut(); const el=document.querySelector('#donut .sl[data-n="'+CSS.escape(n)+'"]'); if(el) el.focus(); } });
 function renderRule(){
   const G=vg(), inc=vinc();
-  const rows=[['Needs','Fixed costs',G.fixed+G.pay3+xf(),50,'--c-fixed'],['Wants','Fun and holidays',G.fun+G.holiday,30,'--c-fun'],['Savings','Investing',G.invest+G.epot,20,'--c-invest']];
+  const rows=[['Needs','Household and personal',G.fixed+G.pers+G.pay3+xf(),50,'--c-fixed'],['Wants','Fun and holidays',G.fun+G.holiday,30,'--c-fun'],['Savings','Investing',G.invest+G.epot,20,'--c-invest']];
   const scale=70;
   $('#rule').innerHTML=rows.map(([n,sub,v,guide,col])=>{
     const p=inc>0?v/inc*100:0;
@@ -1125,7 +1130,7 @@ $('#planAdd').addEventListener('click',()=>{ const id=uid('i'); S.plans.push({id
 $('#potAdd').addEventListener('click',()=>{ const id=uid('t'); S.pots.push({id,n:'Emergency pot',who:'J',target:500,bal:500,pm:0,from:mClamp(nowKey())}); save(); renderPlans(); refresh(); const el=document.getElementById(id+'-n'); if(el){ el.scrollIntoView({block:'center'}); el.focus(); el.select(); } });
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='2.5', APP_DATE='16 Dec 2026';
+const APP_VERSION='2.6', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

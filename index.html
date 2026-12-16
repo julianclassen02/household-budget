@@ -582,6 +582,7 @@ function renderGroups(){
     <header tabindex="0" role="button" aria-expanded="${openG===g.k}"><span class="dot"></span><div class="gn"><b>${g.n}</b><span>${g.h}</span></div><div class="gt"><b class="num" id="gt-${g.k}"></b><span id="gs-${g.k}"></span></div></header>
     <div class="rows" id="rows-${g.k}">${S.items.filter(i=>i.g===g.k).map(rowHTML).join('')}</div>
     ${EV==='all'?`<button type="button" class="add" data-add="${g.k}">+ Add a line</button>`:''}</section>`).join('')+(EV==='all'?'':`<section class="gcard xfer" style="--gc:var(--c-xfer)" aria-label="Money moved between you"><header><span class="dot"></span><div class="gn"><b id="xl"></b><span>From the Payday routine, change it there</span></div><div class="gt"><b class="num" id="xv"></b></div></header></section>`)+DER.filter(g=>EV!=='all'||allItems().some(i=>i.g===g.k)).map(derivedCardHTML).join('');
+  const xe=$('#groups .gcard.xfer'), h1=$('#groups [data-g="fixed"]'); if(xe&&h1) h1.after(xe);
   syncInputs(); updateXfer();
 }
 $('#groups').addEventListener('input',e=>{
@@ -749,6 +750,7 @@ function renderView(){
     const lines=allItems().filter(i=>i.g===g.k&&(prof?i[f]>0:true)).map(i=>`<div class="line"><span>${esc(i.n)}</span><b class="num">${gbp(prof?i[f]:i.a)}</b><span class="p${mis(i)?' w':''}">${prof?(i.a>0?pc(i[f]/i.a):''):(mis(i)?'⚠':'')}</span></div>`).join('')||'<div class="line"><span class="hint">Nothing here yet</span></div>';
     return `<section class="gcard acc${openM===g.k?' open':''}" data-g="${g.k}" style="--gc:var(${g.col})"><header tabindex="0" role="button" aria-expanded="${openM===g.k}"><span class="dot"></span><div class="gn"><b>${g.n}</b><span>${g.h}</span></div><div class="gt"><b class="num">${gbp(G[g.k])} /mo</b><span${bad?' class="w"':''}>${note}</span></div></header><div class="rows ro">${lines}</div></section>`;
   }).join('');
+  const xe=$('#view .gcard.xfer'), h1=$('#view [data-g="fixed"]'); if(xe&&h1) h1.after(xe);
 }
 function toggleM(k){ openM=openM===k?null:k; document.querySelectorAll('#view .gcard.acc').forEach(c=>{const o=c.dataset.g===openM; c.classList.toggle('open',o); c.firstElementChild.setAttribute('aria-expanded',String(o));}); }
 $('#view').addEventListener('click',e=>{ const h=e.target.closest('.gcard.acc>header'); if(h) toggleM(h.parentElement.dataset.g); });
@@ -1130,7 +1132,7 @@ $('#planAdd').addEventListener('click',()=>{ const id=uid('i'); S.plans.push({id
 $('#potAdd').addEventListener('click',()=>{ const id=uid('t'); S.pots.push({id,n:'Emergency pot',who:'J',target:500,bal:500,pm:0,from:mClamp(nowKey())}); save(); renderPlans(); refresh(); const el=document.getElementById(id+'-n'); if(el){ el.scrollIntoView({block:'center'}); el.focus(); el.select(); } });
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='2.6', APP_DATE='16 Dec 2026';
+const APP_VERSION='2.7', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

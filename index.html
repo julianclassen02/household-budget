@@ -298,7 +298,7 @@ html{overscroll-behavior-y:none}
 .psep{height:16px}
 .paytop>.card:has(.sendrow){padding:14px 14px}
 .sendrow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap}
-.sendrow .st{font:700 16px var(--display)}
+.sendrow .st{font:700 13px var(--display)}
 .sendrow .sd{font-size:11.5px;color:var(--muted)}
 .sendrow .sa{font:700 18px var(--display)}
 .sendrow{flex-wrap:wrap}
@@ -1148,7 +1148,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.3', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.4', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

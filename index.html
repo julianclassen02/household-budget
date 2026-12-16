@@ -130,7 +130,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none
 .dh svg{width:12px;height:18px;fill:currentColor}
 .row.pay.dragging{opacity:.75;background:var(--accent-soft);border-radius:10px;box-shadow:var(--shadow)}
 #p-pay.locked .dh{visibility:hidden}
-.nm{border:1px solid transparent;border-radius:10px;background:transparent;padding:10px 8px;min-width:0;width:100%;min-height:44px;font-size:15px}
+.nm{border:1px solid transparent;border-radius:10px;background:transparent;padding:10px 8px;min-width:0;width:100%;min-height:44px;font-size:16px}
 .nm:hover{border-color:var(--line)}
 .nm:focus{outline:none;background:var(--paper)}
 .x{width:40px;height:40px;border-radius:10px;border:1px solid transparent;background:none;color:var(--muted);font-size:20px;line-height:1;padding:0}
@@ -608,7 +608,7 @@ function viewLines(gk,view){
 const delBtn=(e,n)=>`<button type="button" class="x" data-del="${e}" aria-label="Remove ${esc(n)}">×</button>`;
 function rowHTML(it,g){
   const e=esc(it.id), per=EV!=='all', f=fOf(EV), who=EV==='J'?'Julian':'Viv', other=EV==='J'?'Viv':'Julian';
-  const nm=`<input class="nm" type="text" value="${esc(it.n)}" data-id="${e}" data-f="n" aria-label="Name of this line">`;
+  const nm=`<input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(it.n)}" data-id="${e}" data-f="n" aria-label="Name of this line">`;
   const can=ADDG.includes(g)&&per, del=can?delBtn(e,it.n):'<span></span>';
   const amt=(field,val,label)=>`<label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${val}" data-id="${e}" data-f="${field}" aria-label="${esc(label)}"></label>`;
   if(g==='pay3'||g==='epot'){
@@ -832,7 +832,7 @@ const nf2=new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'});
 const gbp2=v=>{const r=Math.round(v*100)/100;return (r<0?'−':'')+nf2.format(Math.abs(r));};
 function payRowHTML(it){
   const d=payOn()?'':' disabled';
-  return `<div class="row pay" data-rid="${esc(it.id)}"><button type="button" class="dh" aria-label="Drag to reorder ${esc(it.n)}"><svg viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></button><input class="nm" type="text" value="${esc(it.n)}" data-pid="${esc(it.id)}" data-f="n" aria-label="Name of this bill"${d}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${it.a}" data-pid="${esc(it.id)}" data-f="a" aria-label="${esc(it.n)} this month"${d}></label><button type="button" class="x" data-pdel="${esc(it.id)}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
+  return `<div class="row pay" data-rid="${esc(it.id)}"><button type="button" class="dh" aria-label="Drag to reorder ${esc(it.n)}"><svg viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></button><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(it.n)}" data-pid="${esc(it.id)}" data-f="n" aria-label="Name of this bill"${d}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${it.a}" data-pid="${esc(it.id)}" data-f="a" aria-label="${esc(it.n)} this month"${d}></label><button type="button" class="x" data-pdel="${esc(it.id)}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
 }
 const hhOf=by=>S.items.filter(i=>i.g==='fixed'&&i[fOf(by)]>0);
 const hhShown=by=>hhOf(by).filter(i=>i.j!==i.v);
@@ -1156,7 +1156,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.6', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.7', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

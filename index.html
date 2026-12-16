@@ -298,6 +298,7 @@ html{overscroll-behavior-y:none}
 .psep{height:16px}
 #p-pay .line{grid-template-columns:minmax(0,1fr) auto 47px;gap:8px}
 #p-pay .row.hp{grid-template-columns:minmax(0,1fr) 104px 36px}
+#p-pay .row.hp .nm{padding-left:0;border-radius:0}
 .paytop>.card:has(.sendrow){padding:14px 14px}
 .sendrow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap}
 .sendrow .st{font:700 13px var(--display)}
@@ -537,7 +538,7 @@ function build(o){
     for(const k in DEF){ if(SKIP.includes(k)) continue; if(k in o && typeof o[k]===typeof DEF[k]) s[k]=o[k]; }
     const okItems=a=>Array.isArray(a)&&a.length&&a.every(i=>i&&typeof i.id==='string'&&typeof i.n==='string'&&typeof i.a==='number'&&GKEYS.includes(i.g));
     const okPay=p=>p&&typeof p==='object'&&Array.isArray(p.items)&&typeof p.label==='string'&&PAYSPLITS.includes(p.split)&&p.items.every(i=>i&&typeof i.id==='string'&&typeof i.n==='string'&&typeof i.a==='number'&&(i.by==='J'||i.by==='V'));
-    const mk=src=>({sp:Math.max(0,Math.min(3,Number(src.sp)||0)),hp:src.hp,st:Array.isArray(src.st)?src.st:[],items:okItems(src.items)?clone(src.items):clone(DEF.items),incJ:typeof src.incJ==='number'?src.incJ:0,incV:typeof src.incV==='number'?src.incV:0,pay:okPay(src.pay)?clone(src.pay):clone(DEF.pay),...(src.sent?{sent:1}:{})});
+    const mk=src=>({sp:Math.max(0,Math.min(3,Number(src.sp)||0)),hp:src.hp,st:Array.isArray(src.st)?src.st:[],items:okItems(src.items)?clone(src.items):clone(DEF.items),incJ:typeof src.incJ==='number'?src.incJ:0,incV:typeof src.incV==='number'?src.incV:0,pay:okPay(src.pay)?clone(src.pay):clone(DEF.pay),...(src.sent?{sent:1}:{}),...(src.hpn?{hpn:String(src.hpn).slice(0,40)}:{})});
     if(o.months&&typeof o.months==='object'&&!Array.isArray(o.months)){ months={}; for(const k in o.months) if(mOk(k)&&o.months[k]&&typeof o.months[k]==='object') months[k]=mk(o.months[k]); }
     if(!months||!Object.keys(months).length) months={[MSTART]:mk(o)};
     if(Array.isArray(o.hols)&&o.hols.every(h=>h&&typeof h.id==='string'&&typeof h.n==='string'&&typeof h.y==='number'&&typeof h.m==='number')) s.hols=o.hols;
@@ -842,7 +843,7 @@ function renderPayRows(){
     const f=fOf(by), hh=hhShown(by), st=settleItems(VM).filter(i=>i.by===by), other=S.pay.items.filter(i=>i.by===by), secs=[];
     const ln=(n,a)=>`<div class="line"><span>${esc(n)}</span><b class="num">${gbp2(a)}</b><span class="p"></span></div>`;
     if(hh.length) secs.push(hh.map(i=>ln(i.n,i[f])).join(''));
-    secs.push(`<div class="row e3 hp"><span class="nm ro">Holiday pot</span><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${S.hp[by]||''}" placeholder="0" data-hp="${by}" aria-label="Holiday pot this month"${payOn()?'':' disabled'}></label><span></span></div>`);
+    if(by==='J') secs.push(`<div class="row e3 hp"><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(S.months[VM].hpn||'Holiday pot')}" data-hpn aria-label="Name of the holiday pot line"${payOn()?'':' disabled'}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${S.hp[by]||''}" placeholder="0" data-hp="${by}" aria-label="Holiday pot this month"${payOn()?'':' disabled'}></label><span></span></div>`);
     if(st.length) secs.push(st.map(i=>ln(i.n,i.a)).join(''));
     secs.push(`<div class="prows" data-by="${by}">${other.map(payRowHTML).join('')}</div>`);
     $('#payrows-'+by).innerHTML=secs.join(SEP);
@@ -850,7 +851,7 @@ function renderPayRows(){
 }
 function payParts(by){
   const f=fOf(by), hh=hhShown(by).reduce((a,i)=>a+i[f],0), all=S.items.filter(i=>i.g==='fixed').reduce((a,i)=>a+i[f],0);
-  const hp=S.hp[by]||0, st=settleItems(VM).filter(i=>i.by===by).reduce((a,i)=>a+i.a,0), oth=S.pay.items.filter(i=>i.by===by).reduce((a,i)=>a+i.a,0);
+  const hp=by==='J'?(S.hp.J||0):0, st=settleItems(VM).filter(i=>i.by===by).reduce((a,i)=>a+i.a,0), oth=S.pay.items.filter(i=>i.by===by).reduce((a,i)=>a+i.a,0);
   return {shown:hh+hp+st+oth, all:all+hp+st+oth};
 }
 function payCalc(){
@@ -877,6 +878,7 @@ $('#payHead').addEventListener('click',e=>{
 });
 $('#p-pay').addEventListener('input',e=>{
   const t=e.target;
+  if(t.hasAttribute('data-hpn')){ const m=S.months[VM]; const v=t.value.trim().slice(0,40); if(v&&v!=='Holiday pot') m.hpn=v; else delete m.hpn; save(); return; }
   if(t.dataset.hp){ S.hp[t.dataset.hp]=Math.max(0,parseFloat(t.value)||0); save(); renderPay(); return; }
   const id=t.dataset.pid; if(!id) return;
   const it=S.pay.items.find(i=>i.id===id); if(!it) return;
@@ -1156,7 +1158,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.7', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.8', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

@@ -179,13 +179,13 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .pb span{display:flex;align-items:center;justify-content:center;font:600 12px var(--body);min-width:0;overflow:hidden;white-space:nowrap}
 @media(max-width:640px){.plrow{grid-template-columns:36px minmax(0,1fr) 70px}}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.facts .fact:last-child{grid-column:1/-1}
+.facts.pp .fact:last-child{grid-column:1/-1}
 .fact{background:var(--paper);border-radius:14px;padding:12px 14px;min-width:0}
 .fact .l{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .fact .l i{width:11px;height:11px;border-radius:3px;display:inline-block;box-shadow:inset 0 0 0 1px rgba(23,62,44,.22)}
 .fact .v{font-family:var(--display);font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
 .fact .s{font-size:12.5px;color:var(--muted);margin-top:2px}
-.facts .fact:last-child .s{font-size:12px;white-space:nowrap;letter-spacing:-.1px}
+.facts.pp .fact:last-child .s{font-size:12px;white-space:nowrap;letter-spacing:-.1px}
 .chart{position:relative;width:100%}.chart svg{display:block;width:100%}
 .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:var(--shadow);min-width:190px;z-index:5}
 .tip b{font-family:var(--display)}.tip .r{display:flex;justify-content:space-between;gap:12px}
@@ -199,8 +199,8 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .cmp .cr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.cmp .cr b{font-size:16px}
 
 /* bottom tabs */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
-.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font-size:12px;font-weight:500;padding:6px 0;border-radius:12px;min-height:52px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font-size:11.5px;letter-spacing:-.1px;font-weight:500;padding:6px 0;border-radius:12px;min-height:52px}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button[aria-selected="true"]{color:var(--accent);font-weight:700}
 .tabbar button[aria-selected="true"] svg{stroke-width:2.3}
@@ -240,6 +240,28 @@ html{overscroll-behavior-y:none}
 .sheet.tall{height:92vh;max-width:640px}
 .gcard.acc:not(.open)>.rows.ro{display:none}
 .ppcalc{display:grid;gap:8px;margin-bottom:12px}.ppcalc .hint{margin:0;text-align:center}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px;margin:0 -2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:500 14px var(--body);min-height:40px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.htot .hl{font-size:13px;color:var(--muted)}
+.htot .big{font-family:var(--display);font-size:40px;font-weight:700;line-height:1.1;margin:2px 0}
+.htot .hs{font-size:13.5px;color:var(--muted);margin-top:4px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:12px}
+.mini>div{display:flex;flex-direction:column;gap:1px}
+.mini .l{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.mini .l i,.fact.hc .l i{width:10px;height:10px;border-radius:3px;display:inline-block;box-shadow:inset 0 0 0 1px rgba(23,62,44,.22)}
+.mini b{font-size:17px;font-family:var(--display)}
+.sbar{display:flex;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.sbar i{display:block;height:100%}
+.sbar.lg{height:12px;margin-top:10px}
+.hrow{display:grid;grid-template-columns:34px minmax(0,1fr) 84px 64px;gap:8px;align-items:center;width:100%;min-height:40px;padding:6px 0;background:none;border:0;border-top:1px solid var(--line);text-align:left;color:var(--ink);font-size:14.5px}
+.hrow:first-of-type{border-top:0}
+.hrow .hm{color:var(--muted);font-size:12.5px}.hrow .hn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.hrow .num{text-align:right;font-weight:600}
+.fact .v.dim{color:var(--muted)}
+.rows.hedit{display:grid;gap:10px;padding:6px 14px 14px}
+.in select{border:0;background:transparent;font-size:16px;padding:9px 4px;width:100%;min-width:0;outline:none;color:var(--ink)}
+.btn.danger{color:var(--bad);border-color:var(--bad);background:var(--card)}
 </style>
 </head><body>
 <div class="wrap">
@@ -295,9 +317,15 @@ html{overscroll-behavior-y:none}
   <section id="p-pp" role="tabpanel" aria-labelledby="tab-pp" hidden>
     <div id="ppOut">
       <details class="sec"><summary>Contribution details over time</summary><div class="ppb"><div class="legend2" id="ppLeg"></div><div id="ppBars"></div></div></details>
-      <details class="sec"><summary>Where the money ends up</summary><div class="ppb"><div class="facts" id="ppEnd"></div></div></details>
+      <details class="sec"><summary>Where the money ends up</summary><div class="ppb"><div class="facts pp" id="ppEnd"></div></div></details>
       <details class="sec" id="ppCh"><summary>Growth chart</summary><div class="ppb"><div class="legend2" id="ppChL"></div><div class="chart" id="ppChart" role="img"></div></div></details>
     </div>
+  </section>
+  <!-- ============ HOLIDAYS ============ -->
+  <section id="p-hol" role="tabpanel" aria-labelledby="tab-hol" hidden>
+    <div class="seg" id="holYear" role="group" aria-label="Year"><button type="button" data-y="2026" aria-pressed="true">2026</button><button type="button" data-y="2027" aria-pressed="false">2027</button></div>
+    <div class="chips" id="holChips" role="group" aria-label="Holiday"></div>
+    <div id="holBody" class="stack"></div>
   </section>
 </div>
 
@@ -305,6 +333,7 @@ html{overscroll-behavior-y:none}
   <button type="button" role="tab" id="tab-budget" aria-selected="true" aria-controls="p-budget"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 15h1.5"/></svg>Monthly budget</button>
   <button type="button" role="tab" id="tab-pp" aria-selected="false" aria-controls="p-pp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>House plan</button>
   <button type="button" role="tab" id="tab-pay" aria-selected="false" aria-controls="p-pay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Payday routine</button>
+  <button type="button" role="tab" id="tab-hol" aria-selected="false" aria-controls="p-hol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2.5"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16"/></svg>Holidays</button>
 </nav>
 
 <div class="overlay" id="editOv" hidden>
@@ -324,11 +353,21 @@ html{overscroll-behavior-y:none}
     <div class="sheet-body"><p class="hint" style="margin:0">Gross per year. The House plan results update when you close this.</p><div id="ppYears"></div></div>
   </div>
 </div>
+<div class="overlay" id="holEditOv" hidden>
+  <div class="sheet tall" role="dialog" aria-modal="true" aria-label="Edit holidays">
+    <div class="sheet-head"><h2>Edit holidays</h2><button type="button" class="icon-btn" id="holEditClose" aria-label="Close">×</button></div>
+    <div class="sheet-body">
+      <div class="seg" id="holEditYear" role="group" aria-label="Year"><button type="button" data-y="2026" aria-pressed="true">2026</button><button type="button" data-y="2027" aria-pressed="false">2027</button></div>
+      <div class="stack" id="holEdit"></div>
+      <button type="button" class="btn ghost block" id="holAdd">+ Add holiday</button>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="settingsOv" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">
     <div class="sheet-head"><h2>Settings</h2><button type="button" class="icon-btn" id="setClose" aria-label="Close">×</button></div>
     <div class="sheet-body">
-      <div class="sect"><button type="button" class="btn block" id="editOpen">Edit budget figures</button><button type="button" class="btn block" id="ppEditOpen" style="margin-top:8px">Edit salaries and bonuses</button></div>
+      <div class="sect"><button type="button" class="btn block" id="editOpen">Edit budget figures</button><button type="button" class="btn block" id="ppEditOpen" style="margin-top:8px">Edit salaries and bonuses</button><button type="button" class="btn block" id="holEditOpen" style="margin-top:8px">Edit holidays</button></div>
       <div class="sect"><h3><span>Take-home pay each month</span><span class="num" id="incTotal"></span></h3>
         <div class="two">
           <div class="f"><label for="incJ">Julian</label><div class="in"><i>£</i><input id="incJ" data-k="incJ" type="number" inputmode="decimal" step="10"></div></div>
@@ -366,12 +405,13 @@ const GROUPS=[
 ];
 const GKEYS=GROUPS.map(g=>g.k);
 const TOS=[['isaJ','Julian’s ISA'],['isaV','Viv’s ISA'],['lisaJ','Julian’s LISA'],['lisaV','Viv’s LISA'],['cash','Cash savings']];
-const DEF={"incJ":0,"incV":0,"items":[{"id":"rent","g":"fixed","n":"Rent","a":0,"j":0,"v":0},{"id":"groc","g":"fixed","n":"Groceries","a":0,"j":0,"v":0},{"id":"ctax","g":"fixed","n":"Council tax","a":0,"j":0,"v":0},{"id":"elec","g":"fixed","n":"Electricity","a":0,"j":0,"v":0},{"id":"water","g":"fixed","n":"Water","a":0,"j":0,"v":0},{"id":"van","g":"fixed","n":"Van","a":0,"j":0,"v":0},{"id":"wifi","g":"fixed","n":"Wifi","a":0,"j":0,"v":0},{"id":"phone","g":"fixed","n":"Phone","a":0,"j":0,"v":0},{"id":"subs","g":"fixed","n":"Subscriptions","a":0,"j":0,"v":0},{"id":"hol","g":"holiday","n":"Holiday pot","a":0,"j":0,"v":0},{"id":"vshop","g":"fun","n":"Shopping","a":0,"j":0,"v":0},{"id":"dates","g":"fun","n":"Dates","a":0,"j":0,"v":0},{"id":"isaJ","g":"invest","n":"Monthly ISA","a":0,"j":0,"v":0,"to":"isaJ"},{"id":"nmx954ms64kq","g":"fixed","n":"Gym","a":0,"j":0,"v":0}],"ppL0":true,"ppL1":true,"ppL2":true,"ppL3":true,"ppSJ0":30000,"ppSV0":30000,"ppBJ0":0,"ppBV0":0,"ppSJ1":30000,"ppSV1":30000,"ppBJ1":0,"ppBV1":0,"ppSJ2":30000,"ppSV2":30000,"ppBJ2":0,"ppBV2":0,"ppSJ3":30000,"ppSV3":30000,"ppBJ3":0,"ppBV3":0,"bonMonth":1,"igBonJ":0,"igBonV":0,"igInc":100,"igTot":0,"igRen":10000,"igOpen":5000,"igYear":4000,"igCashW":24000,"igCost":7500,"igR1":6,"igR2":3,"igCR":4,"igGM":4,"pay":{"label":"2026-12","split":"equal","items":[{"id":"p-ctax","by":"J","n":"Council tax","a":0,"src":"ctax"},{"id":"p-elec","by":"J","n":"Electricity","a":0,"src":"elec"},{"id":"p-water","by":"J","n":"Water","a":0,"src":"water"},{"id":"p-wifi","by":"J","n":"Broadband","a":0,"src":"wifi"},{"id":"p-rent","by":"V","n":"Rent","a":0,"src":"rent"},{"id":"pmx93x4aq4qa","by":"J","n":"Holiday pot","a":0},{"id":"pmx93z03e7e8","by":"V","n":"Amazon orders","a":0},{"id":"pmx952b73568","by":"V","n":"Other","a":0}]}}
+const DEF={"hols":[],"incJ":0,"incV":0,"items":[{"id":"rent","g":"fixed","n":"Rent","a":0,"j":0,"v":0},{"id":"groc","g":"fixed","n":"Groceries","a":0,"j":0,"v":0},{"id":"ctax","g":"fixed","n":"Council tax","a":0,"j":0,"v":0},{"id":"elec","g":"fixed","n":"Electricity","a":0,"j":0,"v":0},{"id":"water","g":"fixed","n":"Water","a":0,"j":0,"v":0},{"id":"van","g":"fixed","n":"Van","a":0,"j":0,"v":0},{"id":"wifi","g":"fixed","n":"Wifi","a":0,"j":0,"v":0},{"id":"phone","g":"fixed","n":"Phone","a":0,"j":0,"v":0},{"id":"subs","g":"fixed","n":"Subscriptions","a":0,"j":0,"v":0},{"id":"hol","g":"holiday","n":"Holiday pot","a":0,"j":0,"v":0},{"id":"vshop","g":"fun","n":"Shopping","a":0,"j":0,"v":0},{"id":"dates","g":"fun","n":"Dates","a":0,"j":0,"v":0},{"id":"isaJ","g":"invest","n":"Monthly ISA","a":0,"j":0,"v":0,"to":"isaJ"},{"id":"nmx954ms64kq","g":"fixed","n":"Gym","a":0,"j":0,"v":0}],"ppL0":true,"ppL1":true,"ppL2":true,"ppL3":true,"ppSJ0":30000,"ppSV0":30000,"ppBJ0":0,"ppBV0":0,"ppSJ1":30000,"ppSV1":30000,"ppBJ1":0,"ppBV1":0,"ppSJ2":30000,"ppSV2":30000,"ppBJ2":0,"ppBV2":0,"ppSJ3":30000,"ppSV3":30000,"ppBJ3":0,"ppBV3":0,"bonMonth":1,"igBonJ":0,"igBonV":0,"igInc":100,"igTot":0,"igRen":10000,"igOpen":5000,"igYear":4000,"igCashW":24000,"igCost":7500,"igR1":6,"igR2":3,"igCR":4,"igGM":4,"pay":{"label":"2026-12","split":"equal","items":[{"id":"p-ctax","by":"J","n":"Council tax","a":0,"src":"ctax"},{"id":"p-elec","by":"J","n":"Electricity","a":0,"src":"elec"},{"id":"p-water","by":"J","n":"Water","a":0,"src":"water"},{"id":"p-wifi","by":"J","n":"Broadband","a":0,"src":"wifi"},{"id":"p-rent","by":"V","n":"Rent","a":0,"src":"rent"},{"id":"pmx93x4aq4qa","by":"J","n":"Holiday pot","a":0},{"id":"pmx93z03e7e8","by":"V","n":"Amazon orders","a":0},{"id":"pmx952b73568","by":"V","n":"Other","a":0}]}}
 const PAYSPLITS=['equal','income'];
 const KEY='household-budget-v2';
 const clone=o=>JSON.parse(JSON.stringify(o));
 function normalise(s){
   s.items=s.items.map(i=>({id:i.id,g:i.g,n:i.n,a:i.a,j:typeof i.j==='number'?i.j:i.a/2,v:typeof i.v==='number'?i.v:i.a/2,...(i.g==='invest'?{to:TOS.some(t=>t[0]===i.to)?i.to:'cash'}:{})}));
+  s.hols=s.hols.map(h=>{const n=v=>Math.max(0,Number(v)||0); return {id:h.id,y:Math.round(h.y),n:h.n,m:Math.max(0,Math.min(11,Math.round(h.m)||0)),t:n(h.t),a:n(h.a),c:n(h.c),g:n(h.g)};});
   s.bonMonth=Math.max(1,Math.min(12,Math.round(s.bonMonth)||1));
   s.pay.items=s.pay.items.map(i=>({id:i.id,by:i.by,n:i.n,a:i.a,...(i.src?{src:i.src}:{})}));
   return s;
@@ -381,8 +421,9 @@ function build(o){
   if(o&&typeof o==='object'){
     const legacy=Array.isArray(o.items)&&o.items.some(i=>!i||typeof i.j!=='number'||typeof i.v!=='number');
     if(legacy) o={...o,items:null,pay:null,incJ:null,incV:null};
-    for(const k in DEF){ if(k==='items'||k==='pay') continue; if(k in o && typeof o[k]===typeof DEF[k]) s[k]=o[k]; }
+    for(const k in DEF){ if(k==='items'||k==='pay'||k==='hols') continue; if(k in o && typeof o[k]===typeof DEF[k]) s[k]=o[k]; }
     if(Array.isArray(o.items)&&o.items.length&&o.items.every(i=>i&&typeof i.id==='string'&&typeof i.n==='string'&&typeof i.a==='number'&&GKEYS.includes(i.g))) s.items=o.items;
+    if(Array.isArray(o.hols)&&o.hols.every(h=>h&&typeof h.id==='string'&&typeof h.n==='string'&&typeof h.y==='number'&&typeof h.m==='number')) s.hols=o.hols;
     const p=o.pay;
     if(p&&typeof p==='object'&&Array.isArray(p.items)&&typeof p.label==='string'&&PAYSPLITS.includes(p.split)&&p.items.every(i=>i&&typeof i.id==='string'&&typeof i.n==='string'&&typeof i.a==='number'&&(i.by==='J'||i.by==='V'))) s.pay=p;
   }
@@ -550,7 +591,7 @@ setDots();
 let fitRaf=0;
 function fitBudget(){
   const b=document.body, d=$('#donut'), dots=$('#dots'), tbar=document.querySelector('.tabbar');
-  if(TAB==='pay'&&window.innerWidth<=520){ b.classList.add('fitb'); b.classList.toggle('fitb',$('#p-pay').getBoundingClientRect().bottom<=tbar.getBoundingClientRect().top-4); return; }
+  if((TAB==='pay'||TAB==='hol')&&window.innerWidth<=520){ b.classList.add('fitb'); b.classList.toggle('fitb',$('#p-'+TAB).getBoundingClientRect().bottom<=tbar.getBoundingClientRect().top-4); return; }
   if(TAB!=='budget'||window.innerWidth>520){ b.classList.remove('fitb'); return; }
   b.classList.add('fitb');
   const tb=tbar.getBoundingClientRect().top, maxW=d.parentElement.clientWidth;
@@ -571,12 +612,12 @@ window.addEventListener('pageshow',queueFit); window.addEventListener('orientati
 [120,400,1000,2500].forEach(t=>setTimeout(queueFit,t));
 /* ---------------- tabs ---------------- */
 let TAB='budget';
-const TITLES={budget:'This month’s budget',pay:'Payday routine',pp:'House plan'};
+const TITLES={budget:'This month’s budget',pay:'Payday routine',hol:'Holidays',pp:'House plan'};
 function setTab(name){
   TAB=name;
-  const map={budget:'p-budget',pay:'p-pay',pp:'p-pp'}, isB=name!=='pp';
+  const map={budget:'p-budget',pay:'p-pay',pp:'p-pp',hol:'p-hol'}, isB=name!=='pp';
   for(const k in map) $('#'+map[k]).hidden=k!==name;
-  ['budget','pp','pay'].forEach(k=>$('#tab-'+k).setAttribute('aria-selected',String(k===name)));
+  ['budget','pp','pay','hol'].forEach(k=>$('#tab-'+k).setAttribute('aria-selected',String(k===name)));
   $('#ttl').textContent=TITLES[name];
   $('#dots').hidden=name!=='budget';
   if(name==='pp'&&typeof renderPP==='function') renderPP();
@@ -586,6 +627,7 @@ function setTab(name){
 }
 $('#tab-budget').addEventListener('click',()=>setTab('budget'));
 $('#tab-pay').addEventListener('click',()=>setTab('pay'));
+$('#tab-hol').addEventListener('click',()=>setTab('hol'));
 $('#tab-pp').addEventListener('click',()=>setTab('pp'));
 
 const tile=(cls,l,v,s)=>`<div class="fact"><div class="l">${cls?`<i style="background:var(${cls})"></i>`:''}${l}</div><div class="v">${v}</div><div class="s">${s||''}</div></div>`;
@@ -810,11 +852,89 @@ $('#ppCh').addEventListener('toggle',()=>{ if($('#ppCh').open&&PPR) ppChart(PPR)
 document.querySelectorAll('#p-pp details').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) document.querySelectorAll('#p-pp details').forEach(o=>{ if(o!==d) o.open=false; }); }));
 
 function refresh(){
-  calc(); renderSummary(); renderView(); if(typeof queueFit==='function') queueFit(); renderGroupTotals(); renderDonut(); renderRule(); renderPay(); updateSaveState();
+  calc(); renderSummary(); renderView(); if(typeof renderHol==='function') renderHol(); if(typeof queueFit==='function') queueFit(); renderGroupTotals(); renderDonut(); renderRule(); renderPay(); updateSaveState();
 }
 
+/* ---------------- holidays ---------------- */
+const HCATS=[{k:'t',n:'Travel',col:'--c-invest'},{k:'a',n:'Accommodation',col:'--c-fixed'},{k:'c',n:'Cattery',col:'--c-fun'},{k:'g',n:'General',col:'--c-holiday'}];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let HY=2026, HSEL='all', EY=2026, openH=null;
+const holsOf=y=>S.hols.filter(h=>h.y===y).sort((a,b)=>a.m-b.m);
+const hTot=h=>h.t+h.a+h.c+h.g;
+const hAmt=v=>v>0?gbp(v):'–';
+function hBar(h,max,cls){ return `<span class="sbar${cls||''}" aria-hidden="true">`+HCATS.map(c=>h[c.k]>0?`<i style="width:${h[c.k]/max*100}%;background:var(${c.col})"></i>`:'').join('')+'</span>'; }
+function renderHol(){
+  const list=holsOf(HY);
+  if(HSEL!=='all'&&!list.some(h=>h.id===HSEL)) HSEL='all';
+  document.querySelectorAll('#holYear button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.y)===HY)));
+  $('#holChips').innerHTML=`<button type="button" class="chip" data-h="all" aria-pressed="${HSEL==='all'}">Overview</button>`+list.map(h=>`<button type="button" class="chip" data-h="${esc(h.id)}" aria-pressed="${HSEL===h.id}">${esc(h.n)}</button>`).join('');
+  const body=$('#holBody');
+  if(HSEL==='all'){
+    if(!list.length){ body.innerHTML=`<section class="card"><p class="hint" style="margin:0">No holidays for ${HY} yet. Add one in Settings, Edit holidays.</p></section>`; }
+    else{
+      const tot=list.reduce((s,h)=>s+hTot(h),0), cat=k=>list.reduce((s,h)=>s+h[k],0), max=Math.max(1,...list.map(hTot));
+      body.innerHTML=`<section class="card htot"><div class="hl">${HY} total</div><div class="big num">${gbp(tot)}</div><div class="mini">`+HCATS.map(c=>`<div><span class="l"><i style="background:var(${c.col})"></i>${c.n}</span><b class="num">${hAmt(cat(c.k))}</b></div>`).join('')+`</div></section><section class="card"><h2>By holiday</h2>`+list.map(h=>`<button type="button" class="hrow" data-h="${esc(h.id)}"><span class="hm">${MONTHS[h.m].slice(0,3)}</span><span class="hn">${esc(h.n)}</span>${hBar(h,max)}<b class="num">${hAmt(hTot(h))}</b></button>`).join('')+'</section>';
+    }
+  } else {
+    const h=list.find(x=>x.id===HSEL), t=hTot(h);
+    body.innerHTML=`<section class="card htot"><div class="hl">${esc(h.n)} · ${MONTHS[h.m]} ${h.y}</div><div class="big num">${t>0?gbp(t):'–'}</div>${t>0?hBar(h,t,' lg'):'<div class="hs">Nothing added yet</div>'}</section><div class="facts">`+
+      HCATS.map(c=>`<div class="fact hc"><div class="l"><i style="background:var(${c.col})"></i>${c.n}</div><div class="v${h[c.k]>0?'':' dim'}">${hAmt(h[c.k])}</div><div class="s">${h[c.k]>0&&t>0?pc(h[c.k]/t)+' of trip':''}</div></div>`).join('')+'</div>';
+  }
+  const on=document.querySelector('#holChips .chip[aria-pressed="true"]'); if(on&&on.scrollIntoView) on.scrollIntoView({inline:'center',block:'nearest'});
+}
+$('#holYear').addEventListener('click',e=>{ const b=e.target.closest('[data-y]'); if(!b) return; HY=Number(b.dataset.y); HSEL='all'; renderHol(); if(typeof queueFit==='function') queueFit(); });
+$('#holChips').addEventListener('click',e=>{ const b=e.target.closest('[data-h]'); if(!b) return; HSEL=b.dataset.h; renderHol(); if(typeof queueFit==='function') queueFit(); });
+$('#holBody').addEventListener('click',e=>{ const b=e.target.closest('[data-h]'); if(!b) return; HSEL=b.dataset.h; renderHol(); if(typeof queueFit==='function') queueFit(); });
+
+/* holiday editor */
+const holEditOv=$('#holEditOv');
+const monthOpts=sel=>MONTHS.map((m,i)=>`<option value="${i}"${i===sel?' selected':''}>${m}</option>`).join('');
+function holEditCard(h){
+  const e=esc(h.id), o=openH===h.id;
+  const amt=(label,k)=>`<div class="f"><label for="he-${e}-${k}">${label}</label><div class="in"><i>£</i><input id="he-${e}-${k}" type="number" inputmode="decimal" step="5" min="0" placeholder="0" value="${h[k]>0?h[k]:''}" data-hid="${e}" data-f="${k}"></div></div>`;
+  return `<section class="gcard acc${o?' open':''}" data-hid="${e}" style="--gc:var(--c-holiday)"><header tabindex="0" role="button" aria-expanded="${o}"><span class="dot"></span><div class="gn"><b data-hn>${esc(h.n||'Holiday')}</b><span data-hm>${MONTHS[h.m]}</span></div><div class="gt"><b class="num" data-ht>${hAmt(hTot(h))}</b></div></header>
+  <div class="rows hedit"><div class="f"><label for="he-${e}-n">Name</label><div class="in"><input id="he-${e}-n" type="text" value="${esc(h.n)}" data-hid="${e}" data-f="n"></div></div>
+  <div class="f"><label for="he-${e}-m">Month</label><div class="in"><select id="he-${e}-m" data-hid="${e}" data-f="m">${monthOpts(h.m)}</select></div></div>
+  ${HCATS.map(c=>amt(c.n,c.k)).join('')}
+  <button type="button" class="btn danger" data-hdel="${e}">Delete holiday</button></div></section>`;
+}
+function renderHolEdit(){
+  document.querySelectorAll('#holEditYear button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.y)===EY)));
+  $('#holEdit').innerHTML=holsOf(EY).map(holEditCard).join('')||'<p class="hint" style="margin:0">No holidays for this year yet.</p>';
+}
+function openHolEdit(){ setOv.hidden=true; EY=HY; openH=null; renderHolEdit(); holEditOv.hidden=false; $('#holEditClose').focus(); }
+function closeHolEdit(){ holEditOv.hidden=true; renderHol(); gear.focus(); }
+$('#holEditOpen').addEventListener('click',openHolEdit);
+$('#holEditClose').addEventListener('click',closeHolEdit);
+holEditOv.addEventListener('click',e=>{ if(e.target===holEditOv) closeHolEdit(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!holEditOv.hidden) closeHolEdit(); });
+$('#holEditYear').addEventListener('click',e=>{ const b=e.target.closest('[data-y]'); if(!b) return; EY=Number(b.dataset.y); openH=null; renderHolEdit(); });
+$('#holEdit').addEventListener('input',e=>{
+  const t=e.target, id=t.dataset.hid, f=t.dataset.f; if(!id) return;
+  const h=S.hols.find(x=>x.id===id); if(!h) return;
+  if(f==='n') h.n=t.value; else if(f==='m') h.m=Math.max(0,Math.min(11,parseInt(t.value,10)||0)); else h[f]=Math.max(0,parseFloat(t.value)||0);
+  const c=t.closest('.gcard'); c.querySelector('[data-hn]').textContent=h.n||'Holiday'; c.querySelector('[data-hm]').textContent=MONTHS[h.m]; c.querySelector('[data-ht]').textContent=hAmt(hTot(h));
+  save(); renderHol();
+});
+function toggleHolCard(sec){ const id=sec.dataset.hid; openH=openH===id?null:id;
+  document.querySelectorAll('#holEdit .gcard.acc').forEach(c=>{ const o=c.dataset.hid===openH; c.classList.toggle('open',o); c.firstElementChild.setAttribute('aria-expanded',String(o)); }); }
+$('#holEdit').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.gcard.acc>header')){ e.preventDefault(); toggleHolCard(e.target.parentElement); } });
+$('#holEdit').addEventListener('click',e=>{
+  const hd=e.target.closest('.gcard.acc>header'); if(hd){ toggleHolCard(hd.parentElement); return; }
+  const del=e.target.closest('[data-hdel]'); if(!del) return;
+  const i=S.hols.findIndex(x=>x.id===del.dataset.hdel); if(i<0) return; const h=S.hols[i];
+  S.hols.splice(i,1); if(openH===h.id) openH=null; save(); renderHolEdit(); renderHol();
+  toast('Removed '+h.n,'Undo',()=>{ S.hols.splice(Math.min(i,S.hols.length),0,h); save(); renderHolEdit(); renderHol(); });
+});
+$('#holAdd').addEventListener('click',()=>{
+  const used=new Set(holsOf(EY).map(h=>h.m)); let m=0; while(used.has(m)&&m<11) m++;
+  const id='h'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+  S.hols.push({id,y:EY,n:'New holiday',m,t:0,a:0,c:0,g:0}); openH=id; save(); renderHolEdit(); renderHol();
+  const el=document.getElementById('he-'+id+'-n'); if(el){ el.scrollIntoView({block:'center'}); el.focus(); el.select(); }
+});
+
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='1.12', APP_DATE='5 Dec 2026';
+const APP_VERSION='1.13', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

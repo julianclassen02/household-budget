@@ -427,7 +427,7 @@ html{overscroll-behavior-y:none}
         </div>
       </div>
       <div class="sect">
-        <div class="row-actions"><button type="button" class="btn" id="save">Save</button><button type="button" class="btn ghost" id="export">Copy figures</button></div>
+        <div class="row-actions"><button type="button" class="btn ghost" id="export">Copy figures</button></div>
         <textarea id="exportTxt" readonly rows="5" hidden aria-label="Your figures"></textarea>
         <div class="hint" id="exportMsg"></div>
       </div>
@@ -552,7 +552,7 @@ function parseJ(raw){try{return raw?JSON.parse(raw):null;}catch(e){return null;}
 function load(){return build(parseJ(readLS(KEY)));}
 const SKEY='household-budget-v2-saved';
 const snapOf=s=>JSON.stringify(pers(s));
-function save(){ if(S.months[VM]) delete S.months[VM].v; try{localStorage.setItem(KEY,JSON.stringify(pers(S)));}catch(e){} if(typeof schedulePush==='function') schedulePush(); updateSaveState();}
+function save(){ if(S.months[VM]) delete S.months[VM].v; try{ const sn=JSON.stringify(pers(S)); localStorage.setItem(KEY,sn); localStorage.setItem(SKEY,sn); savedSnap=sn; }catch(e){} if(typeof schedulePush==='function') schedulePush(); updateSaveState();}
 let openG=null, VIEW='all', EV='all', openM=null;
 const isSent=()=>!!(S.months[VM]&&S.months[VM].sent), editing=()=>EDIT&&VIEW!=='all'&&!isSent();
 const xf=(v=VIEW)=>v==='all'?0:(v==='J'?1:-1)*payCalc().send;
@@ -560,11 +560,11 @@ const other=(v=VIEW)=>v==='J'?'Viv':'Julian';
 const xLab=(v=VIEW)=>xf(v)>=0?'Sent to '+other(v):'Received from '+other(v);
 const vg=(v=VIEW)=>v==='J'?B.gJ:v==='V'?B.gV:B.g, vinc=(v=VIEW)=>v==='J'?S.incJ:v==='V'?S.incV:B.income;
 let S=load(), B=null, R=null;
-let savedSnap=(()=>{const o=parseJ(readLS(SKEY));return o?snapOf(build(o)):null;})();
+let savedSnap=snapOf(S);
 function updateSaveState(){
   const el=$('#saveState'); if(!el) return;
   if(typeof SY!=='undefined'&&SY.code){ el.textContent=SY.msg; return; }
-  el.textContent=savedSnap===null?'':(snapOf(S)!==savedSnap?'Unsaved changes':'Saved');
+  el.textContent='';
 }
 
 const nf=new Intl.NumberFormat('en-GB',{maximumFractionDigits:0});
@@ -699,13 +699,8 @@ document.addEventListener('input',e=>{
 $('#export').addEventListener('click',()=>{
   const txt=savedSnap!==null?savedSnap:snapOf(S), ta=$('#exportTxt'), msg=$('#exportMsg');
   ta.hidden=false; ta.value=txt; ta.focus(); ta.select();
-  const base=savedSnap!==null?'These are your saved figures.':'Not saved yet, so these are your current figures.';
+  const base='These are your current figures.';
   try{ navigator.clipboard.writeText(txt).then(()=>{msg.textContent=base+' Copied. Paste them into the chat.';},()=>{msg.textContent=base+' Select the text and copy it.';}); }catch(e){ msg.textContent=base+' Select the text and copy it.'; }
-});
-$('#save').addEventListener('click',()=>{
-  savedSnap=snapOf(S);
-  try{localStorage.setItem(SKEY,savedSnap);}catch(e){}
-  updateSaveState(); if(SY.code){ pushNow(); } toast('Saved');
 });
 
 /* ---------------- settings sheet ---------------- */
@@ -1027,6 +1022,16 @@ const holsOf=y=>S.hols.filter(h=>h.y===y).sort((a,b)=>a.m-b.m);
 const hTot=h=>h.t+h.a+h.c+h.g;
 const hAmt=v=>v>0?gbp(v):'–';
 function hBar(h,max,cls){ return `<span class="sbar${cls||''}" aria-hidden="true">`+HCATS.map(c=>h[c.k]>0?`<i style="width:${h[c.k]/Math.max(max,hTot(h))*100}%;background:var(${c.col})"></i>`:'').join('')+'</span>'; }
+function potCard(y,spent){
+  const pot=holPot(y), left=pot-spent;
+  if(pot<=0) return `<section class="card htot"><div class="hl">Holiday pot ${y}</div><div class="hs">Add a monthly amount to Holiday pot in the budget to see what is left for the year.</div></section>`;
+  return `<section class="card htot"><div class="hl">${left>=0?'Left in the holiday pot':'Over the holiday pot by'}</div><div class="big num">${gbp(Math.abs(left))}</div><span class="sbar lg" aria-hidden="true"><i style="width:${Math.min(100,spent/pot*100)}%;background:var(--c-holiday)"></i></span><div class="mini"><div><span class="l">Estimated pot</span><b class="num">${gbp(pot)}</b></div><div><span class="l">Spent</span><b class="num">${gbp(spent)}</b></div></div><div class="hs">The Holiday pot in your monthly budget over 12 months${y+'-01'<MSTART?', using December 2026’s amount for earlier months':''}.</div></section>`;
+}
+function holPot(y){
+  const tmp={months:Object.assign({},S.months)}; let pot=0;
+  for(let m=1;m<=12;m++){ let k=y+'-'+String(m).padStart(2,'0'); if(k<MSTART) k=MSTART; ensureMonth(tmp,k); pot+=(tmp.months[k].items||[]).filter(i=>i.g==='holiday').reduce((a,i)=>a+(i.j||0)+(i.v||0),0); }
+  return pot;
+}
 function renderHol(){
   const list=holsOf(HY);
   if(HSEL!=='all'&&!list.some(h=>h.id===HSEL)) HSEL='all';
@@ -1037,7 +1042,7 @@ function renderHol(){
     if(!list.length){ body.innerHTML=`<section class="card"><p class="hint" style="margin:0">No holidays for ${HY} yet. Tap Edit holidays below to add one.</p></section>`; }
     else{
       const tot=list.reduce((s,h)=>s+hTot(h),0), cat=k=>list.reduce((s,h)=>s+h[k],0), max=2500;
-      body.innerHTML=`<section class="card htot"><div class="hl">${HY} total</div><div class="big num">${gbp(tot)}</div><div class="mini">`+HCATS.map(c=>`<div><span class="l"><i style="background:var(${c.col})"></i>${c.n}</span><b class="num">${hAmt(cat(c.k))}</b></div>`).join('')+`</div></section><section class="card"><h2>By holiday</h2>`+list.map(h=>`<button type="button" class="hrow" data-h="${esc(h.id)}"><span class="hm">${MONTHS[h.m].slice(0,3)}</span><span class="hn">${esc(h.n)}</span>${hBar(h,max)}<b class="num">${hAmt(hTot(h))}</b></button>`).join('')+'</section>';
+      body.innerHTML=`<section class="card htot"><div class="hl">${HY} total</div><div class="big num">${gbp(tot)}</div><div class="mini">`+HCATS.map(c=>`<div><span class="l"><i style="background:var(${c.col})"></i>${c.n}</span><b class="num">${hAmt(cat(c.k))}</b></div>`).join('')+`</div></section>`+potCard(HY,tot)+`<section class="card"><h2>By holiday</h2>`+list.map(h=>`<button type="button" class="hrow" data-h="${esc(h.id)}"><span class="hm">${MONTHS[h.m].slice(0,3)}</span><span class="hn">${esc(h.n)}</span>${hBar(h,max)}<b class="num">${hAmt(hTot(h))}</b></button>`).join('')+'</section>';
     }
   } else {
     const h=list.find(x=>x.id===HSEL), t=hTot(h);
@@ -1151,7 +1156,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.5', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.6', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

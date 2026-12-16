@@ -226,7 +226,7 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .sect textarea{width:100%;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 8px 8px 16px;border-radius:99px;font-size:14px;z-index:50;max-width:92%;display:flex;align-items:center;gap:12px}
 .toast button{border:0;background:rgba(255,255,255,.16);color:inherit;border-radius:99px;padding:6px 12px;font-weight:600;min-height:32px}
-@media(max-width:520px){h1{font-size:24px}.kpi b{font-size:18px}.row.ov{grid-template-columns:minmax(0,1fr) 18px 104px 36px}.row.pf{grid-template-columns:minmax(0,1fr) 104px 58px}.row.pay{grid-template-columns:20px minmax(0,1fr) 104px 36px}.hero .big{font-size:38px}}
+@media(max-width:520px){h1{font-size:24px}.kpi b{font-size:18px}.row.ov{grid-template-columns:minmax(0,1fr) 18px 104px 36px}.row.pf{grid-template-columns:minmax(0,1fr) 104px 58px}.hero .big{font-size:38px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .seg button{flex:1 1 0;min-width:0}
 .pages{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -296,9 +296,15 @@ html{overscroll-behavior-y:none}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex:none}.chk input{width:20px;height:20px;accent-color:var(--accent)}
 .xn{padding:0 8px;font-size:12.5px}
 .psep{height:16px}
-#p-pay .line{grid-template-columns:minmax(0,1fr) auto 47px;gap:8px}
-#p-pay .row.hp{grid-template-columns:minmax(0,1fr) 104px 36px}
-#p-pay .row.hp .nm{padding-left:0;border-radius:0}
+#p-pay .psc>*,#p-pay .prows>*{border-top:1px solid var(--line)}
+#p-pay .psc:first-child>:first-child{border-top:0}
+#p-pay .prows{display:block}
+#p-pay .prows .row.pay:first-child{border-top:1px solid var(--line)}
+#p-pay .psc>.prows{border-top:0}
+#p-pay .line{grid-template-columns:minmax(0,1fr) auto 47px;gap:8px;padding:15px 0;font-size:16px}
+#p-pay .line .num{font-size:16px}
+#p-pay .row.hp,#p-pay .row.pay{grid-template-columns:minmax(0,1fr) 104px 36px;padding:6px 0;gap:8px;border-radius:0}
+#p-pay .row.hp .nm,#p-pay .row.pay .nm{padding-left:0;border-radius:0}
 .paytop>.card:has(.sendrow){padding:14px 14px}
 .sendrow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap}
 .sendrow .st{font:700 13px var(--display)}
@@ -833,7 +839,7 @@ const nf2=new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'});
 const gbp2=v=>{const r=Math.round(v*100)/100;return (r<0?'−':'')+nf2.format(Math.abs(r));};
 function payRowHTML(it){
   const d=payOn()?'':' disabled';
-  return `<div class="row pay" data-rid="${esc(it.id)}"><button type="button" class="dh" aria-label="Drag to reorder ${esc(it.n)}"><svg viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></button><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(it.n)}" data-pid="${esc(it.id)}" data-f="n" aria-label="Name of this bill"${d}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${it.a}" data-pid="${esc(it.id)}" data-f="a" aria-label="${esc(it.n)} this month"${d}></label><button type="button" class="x" data-pdel="${esc(it.id)}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
+  return `<div class="row pay" data-rid="${esc(it.id)}"><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(it.n)}" data-pid="${esc(it.id)}" data-f="n" aria-label="Name of this bill"${d}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${it.a}" data-pid="${esc(it.id)}" data-f="a" aria-label="${esc(it.n)} this month"${d}></label><button type="button" class="x" data-pdel="${esc(it.id)}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
 }
 const hhOf=by=>S.items.filter(i=>i.g==='fixed'&&i[fOf(by)]>0);
 const hhShown=by=>hhOf(by).filter(i=>i.j!==i.v);
@@ -846,7 +852,7 @@ function renderPayRows(){
     if(by==='J') secs.push(`<div class="row e3 hp"><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(S.months[VM].hpn||'Holiday pot')}" data-hpn aria-label="Name of the holiday pot line"${payOn()?'':' disabled'}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${S.hp[by]||''}" placeholder="0" data-hp="${by}" aria-label="Holiday pot this month"${payOn()?'':' disabled'}></label><span></span></div>`);
     if(st.length) secs.push(st.map(i=>ln(i.n,i.a)).join(''));
     secs.push(`<div class="prows" data-by="${by}">${other.map(payRowHTML).join('')}</div>`);
-    $('#payrows-'+by).innerHTML=secs.join(SEP);
+    $('#payrows-'+by).innerHTML=secs.map(x=>`<div class="psc">${x}</div>`).join(SEP);
   });
 }
 function payParts(by){
@@ -1158,7 +1164,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.8', APP_DATE='16 Dec 2026';
+const APP_VERSION='4.9', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

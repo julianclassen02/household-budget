@@ -245,6 +245,7 @@ html{overscroll-behavior-y:none}
 .sheet.tall{height:92vh;max-width:640px}
 .gcard.acc:not(.open)>.rows.ro{display:none}
 .ppcalc{display:grid;gap:8px;margin-bottom:12px}.ppcalc .hint{margin:0;text-align:center}
+#holYear{margin-bottom:14px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px;margin:0 -2px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:500 14px var(--body);min-height:40px}
@@ -867,7 +868,7 @@ let HY=2026, HSEL='all', EY=2026, openH=null;
 const holsOf=y=>S.hols.filter(h=>h.y===y).sort((a,b)=>a.m-b.m);
 const hTot=h=>h.t+h.a+h.c+h.g;
 const hAmt=v=>v>0?gbp(v):'–';
-function hBar(h,max,cls){ return `<span class="sbar${cls||''}" aria-hidden="true">`+HCATS.map(c=>h[c.k]>0?`<i style="width:${h[c.k]/max*100}%;background:var(${c.col})"></i>`:'').join('')+'</span>'; }
+function hBar(h,max,cls){ return `<span class="sbar${cls||''}" aria-hidden="true">`+HCATS.map(c=>h[c.k]>0?`<i style="width:${h[c.k]/Math.max(max,hTot(h))*100}%;background:var(${c.col})"></i>`:'').join('')+'</span>'; }
 function renderHol(){
   const list=holsOf(HY);
   if(HSEL!=='all'&&!list.some(h=>h.id===HSEL)) HSEL='all';
@@ -877,7 +878,7 @@ function renderHol(){
   if(HSEL==='all'){
     if(!list.length){ body.innerHTML=`<section class="card"><p class="hint" style="margin:0">No holidays for ${HY} yet. Add one in Settings, Edit holidays.</p></section>`; }
     else{
-      const tot=list.reduce((s,h)=>s+hTot(h),0), cat=k=>list.reduce((s,h)=>s+h[k],0), max=Math.max(1,...list.map(hTot));
+      const tot=list.reduce((s,h)=>s+hTot(h),0), cat=k=>list.reduce((s,h)=>s+h[k],0), max=2500;
       body.innerHTML=`<section class="card htot"><div class="hl">${HY} total</div><div class="big num">${gbp(tot)}</div><div class="mini">`+HCATS.map(c=>`<div><span class="l"><i style="background:var(${c.col})"></i>${c.n}</span><b class="num">${hAmt(cat(c.k))}</b></div>`).join('')+`</div></section><section class="card"><h2>By holiday</h2>`+list.map(h=>`<button type="button" class="hrow" data-h="${esc(h.id)}"><span class="hm">${MONTHS[h.m].slice(0,3)}</span><span class="hn">${esc(h.n)}</span>${hBar(h,max)}<b class="num">${hAmt(hTot(h))}</b></button>`).join('')+'</section>';
     }
   } else {
@@ -939,7 +940,7 @@ $('#holAdd').addEventListener('click',()=>{
 });
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='1.14', APP_DATE='16 Dec 2026';
+const APP_VERSION='1.15', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

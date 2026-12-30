@@ -58,7 +58,15 @@ button{cursor:pointer;touch-action:manipulation}
 .sub{color:var(--muted);font-size:13px;min-height:18px;margin-top:2px}
 .icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
 .icon-btn:hover{border-color:var(--muted)}
-.topr{display:flex;align-items:center;gap:8px}.topr .pill{height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600}.topr .pill[hidden]{display:none}
+.topr{display:flex;align-items:center;gap:8px}.topr .pill{height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600}.topr .pill[hidden]{display:none}.topr .pill.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.esec .eg{margin-top:10px}.eg+.eg{border-top:1px dashed var(--line);padding-top:10px}
+.eh,.er{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 28px;gap:6px;align-items:center}
+.eh{margin-bottom:6px}.eh b{font-size:14px}.eh span{font-size:12px;color:var(--muted);text-align:center}
+.er{margin-bottom:6px}.er .nm{min-width:0;height:44px}.er .amt{padding:0 6px;min-height:44px}.er .amt input{padding:9px 2px;text-align:right}.er .amt.off{justify-content:center;color:var(--muted);background:transparent;border-style:dashed}
+.er .x{width:28px;height:28px;padding:0}
+.er .es{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);padding:0 2px 2px}.er .es span{flex:1}.er .es .sc b{color:var(--ink)}
+.er.ea{margin-bottom:0}.eg .add{margin:2px 0 0;min-height:40px;padding:6px}.eg .add.full{width:100%}
+.eh2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.el{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px}
 #ppHead{margin-bottom:10px}
 
 /* controls */
@@ -355,11 +363,13 @@ body.fitb #p-budget{padding-bottom:0}
   <!-- ============ BUDGET ============ -->
   <section id="p-budget" role="tabpanel" aria-labelledby="tab-budget">
     <div class="stack" id="simple"></div>
+    <div class="stack" id="editor" hidden></div>
+    <div id="applyWrap" hidden><button type="button" class="btn ghost block" id="applyLater">Apply to later months</button></div>
     <div class="seg" id="viewSeg" role="group" aria-label="Whose expenses to show">
       <button type="button" data-view="all" aria-pressed="true">Combined</button><button type="button" data-view="J" aria-pressed="false">Julian</button><button type="button" data-view="V" aria-pressed="false">Viv</button>
     </div>
     <div class="pages" id="pages">
-      <div class="pg" id="pgA"><div class="kpis" id="sum"></div><div class="stack" id="view"></div><div class="stack" id="groups" hidden></div><div id="applyWrap" hidden><button type="button" class="btn ghost block" id="applyLater">Apply to later months</button></div></div>
+      <div class="pg" id="pgA"><div class="kpis" id="sum"></div><div class="stack" id="view"></div><div class="stack" id="groups" hidden></div></div>
       <div class="pg" id="pgB">
         <section class="card">
           <h2>Where the money goes</h2>
@@ -589,7 +599,7 @@ const SKEY='household-budget-v2-saved';
 const snapOf=s=>JSON.stringify(pers(s));
 function save(){ if(S.months[VM]) delete S.months[VM].v; { const nx=S.months[mFromIdx(mIdx(VM)+1)]; if(nx) delete nx.v; } try{ const sn=JSON.stringify(pers(S)); localStorage.setItem(KEY,sn); localStorage.setItem(SKEY,sn); savedSnap=sn; }catch(e){} if(typeof schedulePush==='function') schedulePush(); updateSaveState();}
 let openG=null, VIEW='all', EV='all', openM=null;
-const isSent=()=>!!(S.months[VM]&&S.months[VM].sent), editing=()=>EDIT&&VIEW!=='all'&&!isSent();
+const isSent=()=>!!(S.months[VM]&&S.months[VM].sent), editing=()=>EDIT&&TAB==='budget'&&!isSent()&&!isPast();
 const xf=(v=VIEW)=>v==='all'?0:(v==='J'?1:-1)*payCalc().send;
 const other=(v=VIEW)=>v==='J'?'Viv':'Julian';
 const xLab=(v=VIEW)=>xf(v)>=0?'Sent to '+other(v):'Received from '+other(v);
@@ -754,13 +764,12 @@ $('#setClose').addEventListener('click',closeSet);
 setOv.addEventListener('click',e=>{ if(e.target===setOv) closeSet(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!setOv.hidden) closeSet(); });
 document.addEventListener('click',e=>{ if(e.target.closest('[data-open-set]')) openSet(); if(e.target.closest('[data-gopay]')) setTab('pay'); });
-function syncTopEdit(){ $('#topEdit').hidden=TAB==='pay'||(TAB==='budget'&&EDIT); }
+function syncTopEdit(){ const b=$('#topEdit'), sv=TAB==='budget'&&EDIT; b.hidden=TAB==='pay'||(TAB==='budget'&&isPast()); b.textContent=sv?'Save':'Edit'; b.classList.toggle('primary',sv); }
 $('#topEdit').addEventListener('click',()=>{
   if(TAB==='pp'){ openPPEdit(); return; }
+  if(EDIT){ EDIT=false; renderAll(); window.scrollTo(0,0); toast('Saved'); return; }
   if(isSent()){ toast('This month is marked Sent. Unmark it in the Payday routine to edit.'); return; }
-  VIEW='J'; EDIT=true;
-  document.querySelectorAll('#viewSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.view==='J')));
-  setTab('budget'); renderGroups(); renderMbar(); refresh();
+  EDIT=true; renderAll(); window.scrollTo(0,0);
 });
 const ppEditOv=$('#ppEditOv');
 function openPPEdit(){ renderPPEx(); setOv.hidden=true; ppEditOv.hidden=false; $('#ppEditClose').focus(); }
@@ -804,6 +813,7 @@ const TITLES={budget:'Monthly budget',pay:'Payday routine',hol:'Holidays',pp:'Ho
 const TABS_OFF=['hol'];
 function setTab(name){
   if(TABS_OFF.includes(name)) return;
+  if(name!==TAB) EDIT=false;
   TAB=name;
   const map={budget:'p-budget',pay:'p-pay',pp:'p-pp',hol:'p-hol'}, isB=name!=='pp';
   for(const k in map) $('#'+map[k]).hidden=k!==name;
@@ -1221,8 +1231,37 @@ $('#holAdd').addEventListener('click',()=>{
 
 /* ---------------- months ---------------- */
 const isPast=()=>mDiff(VM,mClamp(nowKey()))<0, payOn=()=>!isSent()&&(!isPast()||EDIT);
+
+/* ---------------- budget editor ---------------- */
+const ESEC=[
+ {t:'Bills',gs:[['fixed','Household'],['pers','Personal'],['pay3','Pay in 3']]},
+ {t:'Joint account',gs:[['joint','Spending'],['holiday','Holiday pot']]},
+ {t:'Savings and pots',gs:[['invest','Investing'],['pot','Pots'],['epot','Emergency pot']]}];
+const eAmt=(it,f,own)=>{ const e=esc(it.id); const on=!own||it.own===(f==='j'?'J':'V');
+  return on?`<label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${it[f]||''}" placeholder="0" data-eid="${e}" data-f="${f}" aria-label="${esc(it.n)} ${f==='j'?'Julian':'Viv'}"></label>`:`<span class="amt off" aria-hidden="true">–</span>`; };
+function eRow(it,g){ const e=esc(it.id), own=OWNG.includes(g);
+  let sub='';
+  if(g==='pay3'||g==='epot'){ sub=`<div class="es"><span>Months left after this month</span><div class="sc"><button type="button" data-step="-1" data-eid="${e}" aria-label="One month fewer">−</button><b>${it.left??0}</b><button type="button" data-step="1" data-eid="${e}" aria-label="One month more">+</button></div>${g==='pay3'?`<label class="chk"><input type="checkbox" data-eid="${e}" data-f="sh"${it.sh?' checked':''}><span>Shared</span></label>`:''}</div>`; }
+  return `<div class="er"><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="Name" value="${esc(it.n)}" data-eid="${e}" data-f="n" aria-label="Name of this line">${eAmt(it,'j',own)}${eAmt(it,'v',own)}${delBtn(e,it.n).replace('data-del','data-edel')}${sub}</div>`; }
+function eGroup(g,title){ const own=OWNG.includes(g), items=S.items.filter(i=>i.g===g);
+  const add=own?`<div class="er ea"><span></span><button type="button" class="add" data-eadd="${g}" data-own="J">+ Add</button><button type="button" class="add" data-eadd="${g}" data-own="V">+ Add</button><span></span></div>`:`<button type="button" class="add full" data-eadd="${g}">+ Add</button>`;
+  return `<div class="eg"><div class="eh"><b>${title}</b><span>Julian</span><span>Viv</span><span></span></div>${items.map(i=>eRow(i,g)).join('')}${add}</div>`; }
+function renderEditor(){ const el=$('#editor'); if(!el||!editing()) return;
+  const inc=`<section class="card"><h2 style="margin:0 0 10px">Take-home pay</h2><div class="eh2"><div><label class="el">Julian</label><div class="in"><i>£</i><input type="number" inputmode="decimal" step="10" data-k="incJ" aria-label="Julian take-home pay this month"></div></div><div><label class="el">Viv</label><div class="in"><i>£</i><input type="number" inputmode="decimal" step="10" data-k="incV" aria-label="Viv take-home pay this month"></div></div></div></section>`;
+  el.innerHTML=inc+ESEC.map(sec=>`<section class="card esec"><h2 style="margin:0 0 4px">${sec.t}</h2>${sec.gs.map(([g,t])=>eGroup(g,t)).join('')}</section>`).join(''); syncInputs(); }
+$('#editor').addEventListener('input',e=>{ const t=e.target, id=t.dataset.eid; if(!id) return; const it=S.items.find(i=>i.id===id); if(!it) return; const f=t.dataset.f;
+  if(f==='n') it.n=t.value; else if(f==='sh'){ if(t.checked) it.sh=1; else delete it.sh; } else it[f]=Math.max(0,parseFloat(t.value)||0);
+  it.a=it.j+it.v; save(); refresh(); });
+$('#editor').addEventListener('click',e=>{
+  const stp=e.target.closest('[data-step]'); if(stp){ const it=S.items.find(i=>i.id===stp.dataset.eid); if(!it) return; it.left=Math.max(0,(it.left||0)+Number(stp.dataset.step)); stp.parentElement.querySelector('b').textContent=it.left; save(); refresh(); return; }
+  const del=e.target.closest('[data-edel]'), add=e.target.closest('[data-eadd]');
+  if(del){ const i=S.items.findIndex(x=>x.id===del.dataset.edel); if(i<0) return; const it=S.items[i]; S.items.splice(i,1); save(); renderEditor(); refresh(); toast('Removed '+(it.n||'line'),'Undo',()=>{ S.items.splice(Math.min(i,S.items.length),0,it); save(); renderEditor(); refresh(); }); }
+  else if(add){ const g=add.dataset.eadd, id='n'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36), it={id,g,n:'',a:0,j:0,v:0};
+    if(OWNG.includes(g)){ it.own=add.dataset.own; if(g==='pay3'||g==='epot') it.left=2; }
+    S.items.push(it); save(); renderEditor(); refresh(); const el=document.querySelector(`input[data-eid="${id}"][data-f="n"]`); if(el){ el.scrollIntoView({block:'center'}); el.focus(); } }
+});
 function applyEdit(){
-  const ed=editing(); $('#simple').hidden=ed; $('#viewSeg').hidden=!ed; $('#pages').hidden=!ed; $('#dots').hidden=true; $('#view').hidden=true; $('#groups').hidden=!ed; $('#applyWrap').hidden=!ed;
+  const ed=editing(); $('#simple').hidden=ed; $('#editor').hidden=!ed; $('#viewSeg').hidden=true; $('#pages').hidden=true; $('#dots').hidden=true; $('#applyWrap').hidden=!ed;
   document.querySelector('#viewSeg [data-view=all]').hidden=true; $('#p-pay').classList.toggle('locked',!payOn());
   document.querySelectorAll('#p-pay input').forEach(i=>{ i.disabled=!payOn()||!!i.closest('.row.pay')&&!i.dataset.pid; });
   const cb=$('#mEditCb'); if(cb) cb.checked=EDIT;
@@ -1232,13 +1271,13 @@ function renderMbar(){
   $('#mbar').classList.toggle('cur',d===0);
   $('#mTitle').textContent=mName(VM);
   $('#mSub').textContent=isSent()?'Sent · locked':d===0?'This month':d===-1?(EDIT?'Last month · editing':'Last month · locked'):d===1?'Next month':past?(EDIT?'Past month · editing':'Past month · locked'):'Planned ahead';
-  $('#mEdit').hidden=isSent()||(TAB==='pay'&&!past)||(TAB==='budget'&&!EDIT);
+  $('#mEdit').hidden=isSent()||TAB!=='pay'||!past;
   syncTopEdit();
   $('#mEditL').textContent=past&&!EDIT?'Unlock':EDIT?'Editing':'Allow edits';
   $('#mPrev').disabled=mIdx(VM)<=mIdx(MSTART); $('#mNext').disabled=mIdx(VM)>=mIdx(mMax());
   applyEdit();
 }
-function renderAll(){ renderGroups(); renderPayRows(); syncInputs(); refresh(); if(typeof queueFit==='function') queueFit(); }
+function renderAll(){ renderGroups(); renderEditor(); renderPayRows(); syncInputs(); refresh(); if(typeof queueFit==='function') queueFit(); }
 let applyArm=null;
 $('#applyLater').addEventListener('click',()=>{
   const b=$('#applyLater');
@@ -1269,7 +1308,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='5.12', APP_DATE='30 Dec 2026';
+const APP_VERSION='5.13', APP_DATE='30 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

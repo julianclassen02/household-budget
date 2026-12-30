@@ -280,6 +280,10 @@ html{overscroll-behavior-y:none}
 
 .mbar{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
 .mbar[hidden]{display:none}
+.mbar.cur{background:var(--accent);border-color:var(--accent)}
+.mbar.cur .mt b{color:var(--accent-ink)}.mbar.cur .mt span{color:var(--accent-ink);opacity:.8}
+.mbar.cur .mnav{background:rgba(255,255,255,.18);color:var(--accent-ink)}
+.mbar.cur .tgl{color:var(--accent-ink)}
 .mnav{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--accent-soft);color:var(--ink);font-size:22px;line-height:1;padding:0}
 .mnav:disabled{opacity:.3}
 .mt{flex:1;min-width:0}.mt b{display:block;font-family:var(--display);font-size:17px;white-space:nowrap}.mt span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1212,6 +1216,7 @@ function applyEdit(){
 }
 function renderMbar(){
   const nk=mClamp(nowKey()), d=mDiff(VM,nk), past=d<0;
+  $('#mbar').classList.toggle('cur',d===0);
   $('#mTitle').textContent=mName(VM);
   $('#mSub').textContent=isSent()?'Sent · locked':d===0?'This month':d===-1?(EDIT?'Last month · editing':'Last month · locked'):d===1?'Next month':past?(EDIT?'Past month · editing':'Past month · locked'):'Planned ahead';
   $('#mEdit').hidden=isSent()||(TAB==='pay'&&!past)||(TAB==='budget'&&!EDIT);
@@ -1250,7 +1255,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='5.3', APP_DATE='30 Dec 2026';
+const APP_VERSION='5.4', APP_DATE='30 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

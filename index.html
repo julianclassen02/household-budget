@@ -58,6 +58,9 @@ button{cursor:pointer;touch-action:manipulation}
 .sub{color:var(--muted);font-size:13px;min-height:18px;margin-top:2px}
 .icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
 .icon-btn:hover{border-color:var(--muted)}
+.topr{display:flex;align-items:center;gap:8px}.topr .pill{height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600}.topr .pill[hidden]{display:none}
+#ppHead{margin-bottom:10px}
+html,body{overscroll-behavior-y:none}
 
 /* controls */
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
@@ -213,7 +216,7 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .cmp .cr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.cmp .cr b{font-size:16px}
 
 /* bottom tabs */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
+.tabbar{touch-action:none;overscroll-behavior:none;position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
 .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font-size:11.5px;letter-spacing:-.1px;font-weight:500;padding:6px 0;border-radius:12px;min-height:52px}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button[aria-selected="true"]{color:var(--accent);font-weight:700}
@@ -340,7 +343,7 @@ html{overscroll-behavior-y:none}
 <div class="wrap">
   <header class="top">
     <div><h1 id="ttl">This month’s budget</h1><div class="sub" id="saveState" aria-live="polite"></div></div>
-    <button type="button" class="icon-btn" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <div class="topr"><button type="button" class="pill" id="topEdit" hidden>Edit</button><button type="button" class="icon-btn" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   </header>
 
   <div class="mbar" id="mbar">
@@ -404,7 +407,6 @@ html{overscroll-behavior-y:none}
       <div class="ppg" id="ppTiles"></div>
       <section class="card" id="ppCh"><div class="legend2" id="ppChL"></div><div class="chart" id="ppChart" role="img"></div></section>
     </div>
-    <button type="button" class="btn ghost block" id="ppEditOpen" style="margin-top:12px">Edit house plan</button>
   </section>
   <!-- ============ HOLIDAYS ============ -->
   <section id="p-hol" role="tabpanel" aria-labelledby="tab-hol" hidden>
@@ -443,7 +445,6 @@ html{overscroll-behavior-y:none}
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">
     <div class="sheet-head"><h2>Settings</h2><button type="button" class="icon-btn" id="setClose" aria-label="Close">×</button></div>
     <div class="sheet-body">
-      <div class="sect"><button type="button" class="btn block" id="editBills">Edit bills and pots</button></div>
       <div class="sect" id="syncSect"><h3><span>Sync between phones</span><span id="syncState" class="hint"></span></h3>
         <div id="syncOff">
           <p class="hint" style="margin:0 0 10px">Use the same household code on both phones. Anyone with the code can see and change your figures, so make it long and don't share it.</p>
@@ -754,16 +755,17 @@ $('#setClose').addEventListener('click',closeSet);
 setOv.addEventListener('click',e=>{ if(e.target===setOv) closeSet(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!setOv.hidden) closeSet(); });
 document.addEventListener('click',e=>{ if(e.target.closest('[data-open-set]')) openSet(); if(e.target.closest('[data-gopay]')) setTab('pay'); });
-$('#editBills').addEventListener('click',()=>{
-  if(isSent()){ closeSet(); toast('This month is marked Sent. Unmark it in the Payday routine to edit.'); return; }
-  closeSet(); VIEW='J'; EDIT=true;
+function syncTopEdit(){ $('#topEdit').hidden=TAB==='pay'||(TAB==='budget'&&EDIT); }
+$('#topEdit').addEventListener('click',()=>{
+  if(TAB==='pp'){ openPPEdit(); return; }
+  if(isSent()){ toast('This month is marked Sent. Unmark it in the Payday routine to edit.'); return; }
+  VIEW='J'; EDIT=true;
   document.querySelectorAll('#viewSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.view==='J')));
   setTab('budget'); renderGroups(); renderMbar(); refresh();
 });
 const ppEditOv=$('#ppEditOv');
 function openPPEdit(){ renderPPEx(); setOv.hidden=true; ppEditOv.hidden=false; $('#ppEditClose').focus(); }
 function closePPEdit(){ ppEditOv.hidden=true; if(ppDone) renderPP(); gear.focus(); }
-$('#ppEditOpen').addEventListener('click',openPPEdit);
 $('#ppEditClose').addEventListener('click',closePPEdit);
 ppEditOv.addEventListener('click',e=>{ if(e.target===ppEditOv) closePPEdit(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!ppEditOv.hidden) closePPEdit(); });
@@ -807,7 +809,7 @@ function setTab(name){
   const map={budget:'p-budget',pay:'p-pay',pp:'p-pp',hol:'p-hol'}, isB=name!=='pp';
   for(const k in map) $('#'+map[k]).hidden=k!==name;
   ['budget','pp','pay','hol'].forEach(k=>$('#tab-'+k).setAttribute('aria-selected',String(k===name)));
-  $('#ttl').textContent=TITLES[name];
+  $('#ttl').textContent=TITLES[name]; syncTopEdit();
   $('#mbar').hidden=!(name==='budget'||name==='pay'); renderMbar(); renderPayRows();
   $('#dots').hidden=true;
   if(name==='pp'&&typeof renderPP==='function') renderPP();
@@ -1232,6 +1234,7 @@ function renderMbar(){
   $('#mTitle').textContent=mName(VM);
   $('#mSub').textContent=isSent()?'Sent · locked':d===0?'This month':d===-1?(EDIT?'Last month · editing':'Last month · locked'):d===1?'Next month':past?(EDIT?'Past month · editing':'Past month · locked'):'Planned ahead';
   $('#mEdit').hidden=isSent()||(TAB==='pay'&&!past)||(TAB==='budget'&&!EDIT);
+  syncTopEdit();
   $('#mEditL').textContent=past&&!EDIT?'Unlock':EDIT?'Editing':'Allow edits';
   $('#mPrev').disabled=mIdx(VM)<=mIdx(MSTART); $('#mNext').disabled=mIdx(VM)>=mIdx(mMax());
   applyEdit();
@@ -1267,7 +1270,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='5.10', APP_DATE='30 Dec 2026';
+const APP_VERSION='5.11', APP_DATE='30 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

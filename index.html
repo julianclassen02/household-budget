@@ -1241,7 +1241,7 @@ const eAmt=(it,f,own)=>{ const e=esc(it.id); const on=!own||it.own===(f==='j'?'J
   return on?`<label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${it[f]||''}" placeholder="0" data-eid="${e}" data-f="${f}" aria-label="${esc(it.n)} ${f==='j'?'Julian':'Viv'}"></label>`:`<span class="amt off" aria-hidden="true">–</span>`; };
 function eRow(it,g){ const e=esc(it.id), own=OWNG.includes(g);
   let sub='';
-  if(g==='pay3'||g==='epot'){ sub=`<div class="es"><span>Months left after this month</span><div class="sc"><button type="button" data-step="-1" data-eid="${e}" aria-label="One month fewer">−</button><b>${it.left??0}</b><button type="button" data-step="1" data-eid="${e}" aria-label="One month more">+</button></div>${g==='pay3'?`<label class="chk"><input type="checkbox" data-eid="${e}" data-f="sh"${it.sh?' checked':''}><span>Shared</span></label>`:''}</div>`; }
+  if(g==='pay3') sub=`<div class="es"><span></span><label class="chk"><input type="checkbox" data-eid="${e}" data-f="sh"${it.sh?' checked':''}><span>Shared</span></label></div>`;
   return `<div class="er"><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="Name" value="${esc(it.n)}" data-eid="${e}" data-f="n" aria-label="Name of this line">${eAmt(it,'j',own)}${eAmt(it,'v',own)}${delBtn(e,it.n).replace('data-del','data-edel')}${sub}</div>`; }
 function eGroup(g,title){ const own=OWNG.includes(g), items=S.items.filter(i=>i.g===g);
   const add=own?`<div class="er ea"><span></span><button type="button" class="add" data-eadd="${g}" data-own="J">+ Add</button><button type="button" class="add" data-eadd="${g}" data-own="V">+ Add</button><span></span></div>`:`<button type="button" class="add full" data-eadd="${g}">+ Add</button>`;
@@ -1308,7 +1308,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='5.13', APP_DATE='30 Dec 2026';
+const APP_VERSION='5.14', APP_DATE='30 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

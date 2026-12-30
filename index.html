@@ -381,6 +381,10 @@ html{overscroll-behavior-y:none}
         <div class="rows" id="payrows-V"></div>
         <button type="button" class="add" data-padd="V">+ Add other</button>
       </section>
+      <section class="gcard acc" data-pg="S" id="payso" style="--gc:var(--c-pot)" aria-label="Standing orders" hidden>
+        <header tabindex="0" role="button" aria-expanded="false"><span class="dot"></span><div class="gn"><b>Standing orders</b></div><div class="gt"></div></header>
+        <div class="rows" id="payrows-S"></div>
+      </section>
     </div>
   </section>
 
@@ -457,6 +461,7 @@ html{overscroll-behavior-y:none}
 const GROUPS=[
  {k:'fixed',n:'Household',h:'Rent, bills and groceries',col:'--c-fixed'},
  {k:'pers',n:'Personal',h:'Van, gym, phone and subscriptions',col:'--c-pers'},
+ {k:'joint',n:'Joint account',h:'Paid into the joint account',col:'--c-fun'},
  {k:'pot',n:'Pots',h:'Van, gifts and other pots',col:'--c-pot'},
  {k:'holiday',n:'Holiday pot',h:'Set aside each month for holidays',col:'--c-holiday'},
  {k:'fun',n:'Fun',h:'Shopping, dates and treats',col:'--c-fun'},
@@ -466,7 +471,7 @@ const GROUPS=[
 ];
 const BASE=GROUPS, GKEYS=BASE.map(g=>g.k), ALLK=GROUPS.map(g=>g.k);
 const MFULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const MSTART='2027-01';
+const MSTART='2027-01', JOINT='2027-02';
 const mkOf=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
 const nowKey=()=>{const d=new Date();return mkOf(d.getFullYear(),d.getMonth());};
 const mIdx=k=>{const a=k.split('-').map(Number);return a[0]*12+a[1]-1;};
@@ -596,13 +601,13 @@ function settleItems(key){
   return ((m&&m.st)||[]).map(x=>({id:x.id,n:x.n+' · '+mon,a:x.a,by:x.by}));
 }
 const allItems=()=>S.items;
-const OWNG=['pers','pay3','epot','pot'], ADDG=['fixed','pers','pot','pay3','epot'], fOf=v=>v==='J'?'j':'v';
+const OWNG=['pers','pay3','epot','pot'], ADDG=['fixed','joint','pers','pot','pay3','epot'], fOf=v=>v==='J'?'j':'v';
 const hasLines=(g,view)=>S.items.some(i=>i.g===g&&(view==='all'||(OWNG.includes(g)?i.own===view:true))&&(view==='all'||i[fOf(view)]>0||(EDIT&&OWNG.includes(g))));
 const VGROUPS=()=>GROUPS.filter(g=>!['pay3','epot'].includes(g.k)||S.items.some(i=>i.g===g.k&&(VIEW==='all'||i[fOf(VIEW)]>0)));
 function calc(){
   const z=()=>Object.fromEntries(ALLK.map(k=>[k,0])), g=z(), gJ=z(), gV=z();
   for(const it of allItems()){ const a=it.j+it.v; g[it.g]+=a; gJ[it.g]+=it.j; gV[it.g]+=it.v; }
-  const income=S.incJ+S.incV, spend=g.fixed+g.pers+g.pay3, saved=g.holiday+g.invest+g.epot+g.pot, planned=spend+saved;
+  const income=S.incJ+S.incV, spend=g.fixed+g.joint+g.pers+g.pay3, saved=g.holiday+g.invest+g.epot+g.pot, planned=spend+saved;
   B={g,gJ,gV,income,spend,saved,planned,left:income-planned};
 }
 
@@ -866,7 +871,8 @@ function payRowHTML(it){
   const d=payOn()?'':' disabled';
   return `<div class="row pay" data-rid="${esc(it.id)}"><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(it.n)}" data-pid="${esc(it.id)}" data-f="n" aria-label="Name of this bill"${d}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${it.a}" data-pid="${esc(it.id)}" data-f="a" aria-label="${esc(it.n)} this month"${d}></label><button type="button" class="x" data-pdel="${esc(it.id)}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
 }
-const potShared=()=>{ const m=new Map(); S.items.filter(i=>i.g==='pot'&&i.sh&&i.j+i.v>0).forEach(i=>m.set(i.n,(m.get(i.n)||0)+i.j+i.v)); return [...m].map(([n,a])=>({n,a})); };
+const jointOn=()=>mIdx(VM)>=mIdx(JOINT);
+const potShared=()=>{ if(jointOn()) return []; const m=new Map(); S.items.filter(i=>i.g==='pot'&&i.sh&&i.j+i.v>0).forEach(i=>m.set(i.n,(m.get(i.n)||0)+i.j+i.v)); return [...m].map(([n,a])=>({n,a})); };
 const hhOf=by=>S.items.filter(i=>i.g==='fixed'&&i[fOf(by)]>0);
 const hhShown=by=>hhOf(by).filter(i=>i.j!==i.v);
 const SEP='<div class="psep"></div>';
@@ -876,15 +882,23 @@ function renderPayRows(){
     const ln=(n,a)=>`<div class="line"><span>${esc(n)}</span><b class="num">${gbp2(a)}</b><span class="p"></span></div>`;
     const sp=by==='J'?potShared():[];
     if(hh.length||sp.length) secs.push(hh.map(i=>ln(i.n,i[f])).concat(sp.map(r=>ln(r.n,r.a))).join(''));
-    if(by==='J') secs.push(`<div class="row e3 hp"><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(S.months[VM].hpn||'Holiday pot')}" data-hpn aria-label="Name of the holiday pot line"${payOn()?'':' disabled'}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${S.hp[by]||''}" placeholder="0" data-hp="${by}" aria-label="Holiday pot this month"${payOn()?'':' disabled'}></label><span></span></div>`);
+    if(by==='J'&&!jointOn()) secs.push(`<div class="row e3 hp"><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(S.months[VM].hpn||'Holiday pot')}" data-hpn aria-label="Name of the holiday pot line"${payOn()?'':' disabled'}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${S.hp[by]||''}" placeholder="0" data-hp="${by}" aria-label="Holiday pot this month"${payOn()?'':' disabled'}></label><span></span></div>`);
     if(st.length) secs.push(st.map(i=>ln(i.n,i.a)).join(''));
     secs.push(`<div class="prows" data-by="${by}">${other.map(payRowHTML).join('')}</div>`);
     $('#payrows-'+by).innerHTML=secs.map(x=>`<div class="psc">${x}</div>`).join(SEP);
   });
 }
+function renderSO(){
+  const on=jointOn(); $('#payso').hidden=!on; if(!on) return;
+  const ln=(n,a)=>`<div class="line"><span>${esc(n)}</span><b class="num">${gbp2(a)}</b><span class="p"></span></div>`;
+  const sec=by=>{ const f=fOf(by), sum=(ks,own)=>S.items.filter(i=>ks.includes(i.g)&&(!own||!OWNG.includes(i.g)||i.own===by)).reduce((a,i)=>a+i[f],0);
+    const w=by==='J'?'Julian':'Viv', rows=[[w+' to the joint account',sum(['joint','holiday'])],[w+' to Revolut pots',sum(['pot','epot'],1)],[w+' stays in NatWest',sum(['fixed','pers','invest'],1)]].filter(r=>r[1]>0);
+    return rows.map(r=>ln(r[0],r[1])).join(''); };
+  $('#payrows-S').innerHTML=[sec('J'),sec('V')].filter(Boolean).map(x=>`<div class="psc">${x}</div>`).join(SEP);
+}
 function payParts(by){
   const f=fOf(by), hh=hhShown(by).reduce((a,i)=>a+i[f],0)+(by==='J'?potShared().reduce((a,r)=>a+r.a,0):0), all=S.items.filter(i=>i.g==='fixed').reduce((a,i)=>a+i[f],0)+(by==='J'?potShared().reduce((a,r)=>a+r.a,0):0);
-  const hp=by==='J'?(S.hp.J||0):0, st=settleItems(VM).filter(i=>i.by===by).reduce((a,i)=>a+i.a,0), oth=S.pay.items.filter(i=>i.by===by).reduce((a,i)=>a+i.a,0);
+  const hp=by==='J'&&!jointOn()?(S.hp.J||0):0, st=settleItems(VM).filter(i=>i.by===by).reduce((a,i)=>a+i.a,0), oth=S.pay.items.filter(i=>i.by===by).reduce((a,i)=>a+i.a,0);
   return {shown:hh+hp+st+oth, all:all+hp+st+oth};
 }
 function payCalc(){
@@ -893,6 +907,7 @@ function payCalc(){
   return {pj,pv,total,shJ,fairJ,fairV,tj:J.shown,tv:V.shown,send:Math.round((fairJ-pj)*100)/100};
 }
 function renderPay(){
+  renderSO();
   const c=payCalc();
   $('#paytot-J').textContent=gbp2(c.tj); $('#paytot-V').textContent=gbp2(c.tv);
   const sent=isSent();
@@ -1042,7 +1057,7 @@ if('ResizeObserver' in window){ new ResizeObserver(()=>{ if(TAB==='pp'&&PPR&&$('
 $('#ppCh').addEventListener('toggle',()=>{ if($('#ppCh').open&&PPR) ppChart(PPR); });
 document.querySelectorAll('#p-pp details').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) document.querySelectorAll('#p-pp details').forEach(o=>{ if(o!==d) o.open=false; }); }));
 
-const BILLK=['fixed','pers','pay3'], SAVK=['holiday','invest','pot','epot'];
+const BILLK=['fixed','pers','pay3'], JOINK=['joint','holiday'], SAVK=['invest','pot','epot'];
 const costOf=(it,p)=>(it.g==='fixed'||(it.g==='pay3'&&it.sh))?(it.j+it.v)/2:it[fOf(p)];
 let openS=null;
 function simpleLines(keys){
@@ -1054,13 +1069,13 @@ function simpleLines(keys){
 }
 function renderSimple(){
   const inc=S.incJ+S.incV, tot=ks=>S.items.filter(i=>ks.includes(i.g)).reduce((a,i)=>a+i.j+i.v,0);
-  const bills=tot(BILLK), sav=tot(SAVK), left=inc-bills-sav;
-  const rem=p=>(p==='J'?S.incJ:S.incV)-S.items.filter(i=>BILLK.concat(SAVK).includes(i.g)).reduce((a,i)=>a+costOf(i,p),0);
+  const bills=tot(BILLK), jnt=tot(JOINK), sav=tot(SAVK), left=inc-bills-jnt-sav;
+  const rem=p=>(p==='J'?S.incJ:S.incV)-S.items.filter(i=>BILLK.concat(JOINK,SAVK).includes(i.g)).reduce((a,i)=>a+costOf(i,p),0);
   const ln=r=>`<div class="line"><span>${esc(r.n)}</span><b class="num">${gbp(r.a)}</b><span class="p">${r.left===null?'':(r.left>0?r.left+' to go':'last')}</span></div>`;
   const card=(k,n,colv,amt,keys)=>`<section class="gcard acc${openS===k?' open':''}" data-s="${k}" style="--gc:var(${colv})"><header tabindex="0" role="button" aria-expanded="${openS===k}"><span class="dot"></span><div class="gn"><b>${n}</b></div><div class="gt"><b class="num">${gbp(amt)} /mo</b></div></header><div class="rows ro">${simpleLines(keys).map(ln).join('')||'<div class="hint" style="padding:10px 0">Nothing here yet</div>'}</div></section>`;
   const cls=v=>v<0?' neg':'', sg=v=>(v<0?'−':'')+gbp(Math.abs(v));
   $('#simple').innerHTML=`<div class="hrow"><span>Take-home pay</span><b class="num">${gbp(inc)} /mo</b></div>`+
-    card('bills','Bills','--c-fixed',bills,BILLK)+card('sav','Savings and pots','--c-holiday',sav,SAVK)+
+    card('bills','Bills','--c-fixed',bills,BILLK)+card('joint','Joint account','--c-fun',jnt,JOINK)+card('sav','Savings and pots','--c-holiday',sav,SAVK)+
     `<section class="card htot"><div class="hl">Left to spend</div><div class="big num${cls(left)}">${sg(left)}</div><div class="mini"><div><span class="l">Julian</span><b class="num${cls(rem('J'))}">${sg(rem('J'))}</b></div><div><span class="l">Viv</span><b class="num${cls(rem('V'))}">${sg(rem('V'))}</b></div></div></section>`;
 }
 $('#simple').addEventListener('click',e=>{ const h=e.target.closest('.gcard>header'); if(!h) return; const k=h.parentElement.dataset.s; openS=openS===k?null:k; renderSimple(); });
@@ -1234,7 +1249,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='5.1', APP_DATE='30 Dec 2026';
+const APP_VERSION='5.2', APP_DATE='30 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

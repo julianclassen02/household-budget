@@ -214,6 +214,9 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button[aria-selected="true"]{color:var(--accent);font-weight:700}
 .tabbar button:disabled{opacity:.35;cursor:default}
+#simple .hrow{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px;color:var(--muted);font-size:14px}
+#simple .hrow b{color:var(--ink);font:700 16px var(--display)}
+#simple .htot .mini{margin-top:10px}
 .tabbar button[aria-selected="true"] svg{stroke-width:2.3}
 
 /* settings sheet + toast */
@@ -340,6 +343,7 @@ html{overscroll-behavior-y:none}
 
   <!-- ============ BUDGET ============ -->
   <section id="p-budget" role="tabpanel" aria-labelledby="tab-budget">
+    <div class="stack" id="simple"></div>
     <div class="seg" id="viewSeg" role="group" aria-label="Whose expenses to show">
       <button type="button" data-view="all" aria-pressed="true">Combined</button><button type="button" data-view="J" aria-pressed="false">Julian</button><button type="button" data-view="V" aria-pressed="false">Viv</button>
     </div>
@@ -426,6 +430,7 @@ html{overscroll-behavior-y:none}
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">
     <div class="sheet-head"><h2>Settings</h2><button type="button" class="icon-btn" id="setClose" aria-label="Close">×</button></div>
     <div class="sheet-body">
+      <div class="sect"><button type="button" class="btn block" id="editBills">Edit bills and pots</button></div>
       <div class="sect" id="syncSect"><h3><span>Sync between phones</span><span id="syncState" class="hint"></span></h3>
         <div id="syncOff">
           <p class="hint" style="margin:0 0 10px">Use the same household code on both phones. Anyone with the code can see and change your figures, so make it long and don't share it.</p>
@@ -452,6 +457,7 @@ html{overscroll-behavior-y:none}
 const GROUPS=[
  {k:'fixed',n:'Household',h:'Rent, bills and groceries',col:'--c-fixed'},
  {k:'pers',n:'Personal',h:'Van, gym, phone and subscriptions',col:'--c-pers'},
+ {k:'pot',n:'Pots',h:'Van, gifts and other pots',col:'--c-pot'},
  {k:'holiday',n:'Holiday pot',h:'Set aside each month for holidays',col:'--c-holiday'},
  {k:'fun',n:'Fun',h:'Shopping, dates and treats',col:'--c-fun'},
  {k:'invest',n:'Investing',h:'Stocks and LISA',col:'--c-invest'},
@@ -590,13 +596,13 @@ function settleItems(key){
   return ((m&&m.st)||[]).map(x=>({id:x.id,n:x.n+' · '+mon,a:x.a,by:x.by}));
 }
 const allItems=()=>S.items;
-const OWNG=['pers','pay3','epot'], ADDG=['fixed','pers','fun','pay3','epot'], fOf=v=>v==='J'?'j':'v';
+const OWNG=['pers','pay3','epot','pot'], ADDG=['fixed','pers','pot','pay3','epot'], fOf=v=>v==='J'?'j':'v';
 const hasLines=(g,view)=>S.items.some(i=>i.g===g&&(view==='all'||(OWNG.includes(g)?i.own===view:true))&&(view==='all'||i[fOf(view)]>0||(EDIT&&OWNG.includes(g))));
 const VGROUPS=()=>GROUPS.filter(g=>!['pay3','epot'].includes(g.k)||S.items.some(i=>i.g===g.k&&(VIEW==='all'||i[fOf(VIEW)]>0)));
 function calc(){
   const z=()=>Object.fromEntries(ALLK.map(k=>[k,0])), g=z(), gJ=z(), gV=z();
   for(const it of allItems()){ const a=it.j+it.v; g[it.g]+=a; gJ[it.g]+=it.j; gV[it.g]+=it.v; }
-  const income=S.incJ+S.incV, spend=g.fixed+g.pers+g.holiday+g.fun+g.pay3, saved=g.invest+g.epot, planned=spend+saved;
+  const income=S.incJ+S.incV, spend=g.fixed+g.pers+g.pay3, saved=g.holiday+g.invest+g.epot+g.pot, planned=spend+saved;
   B={g,gJ,gV,income,spend,saved,planned,left:income-planned};
 }
 
@@ -621,6 +627,10 @@ function rowHTML(it,g){
   const nm=`<input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(it.n)}" data-id="${e}" data-f="n" aria-label="Name of this line">`;
   const can=ADDG.includes(g)&&per, del=can?delBtn(e,it.n):'<span></span>';
   const amt=(field,val,label)=>`<label class="amt"><i>£</i><input type="number" inputmode="decimal" step="5" value="${val}" data-id="${e}" data-f="${field}" aria-label="${esc(label)}"></label>`;
+  if(g==='pot'){
+    const sh=`<label class="chk"><input type="checkbox" data-id="${e}" data-f="sh"${it.sh?' checked':''}><span>Shared</span></label>`;
+    return `<div class="row xl" data-row="${e}"><div class="xt">${nm}${del}</div><div class="xr">${amt(f,it[f],it.n+' per month')}${sh}</div></div>`;
+  }
   if(g==='pay3'||g==='epot'){
     const sh=g==='pay3'?`<label class="chk"><input type="checkbox" data-id="${e}" data-f="sh" title="Shared" aria-label="Shared"${it.sh?' checked':''}></label>`:'';
     const note=``; const _unused=`<div class="hint xn">Months left after the current month. ${g==='pay3'?(it.sh?`Shared: ${who} pays up front, ${other} repays half next month in the Payday routine.`:`Only ${who}'s cost. Doesn't change the Payday routine.`):''}</div>`;
@@ -644,7 +654,7 @@ function renderGroups(){
   const incF=k=>`<div class="f"><div class="in"><i>£</i><input id="${k}" data-k="${k}" type="number" inputmode="decimal" step="10" aria-label="${k==='incJ'?'Julian':'Viv'} take-home pay this month"></div></div>`;
   const inc=`<section class="card"><h2 style="margin:0 0 10px">Take-home pay this month</h2>${incF(EV==='V'?'incV':'incJ')}</section>`;
   const hint=EV==='all'?'<p class="hint" style="margin:0 2px">Combined adds up what is entered for Julian and for Viv. Change amounts in Julian’s or Viv’s view.</p>':'';
-  const gs=GROUPS.filter(g=>EV!=='all'||!['pay3','epot'].includes(g.k)||S.items.some(i=>i.g===g.k));
+  const gs=GROUPS.filter(g=>g.k!=='fun');
   const cards=gs.map(groupCardHTML);
   const xfer=EV==='all'?'':`<section class="gcard acc xfer${openG==='xfer'?' open':''}" data-g="xfer" style="--gc:var(--c-xfer)" aria-label="Money moved between you"><header tabindex="0" role="button" aria-expanded="${openG==='xfer'}"><span class="dot"></span><div class="gn"><b id="xl"></b><span>From the Payday routine</span></div><div class="gt"><b class="num" id="xv"></b></div></header><button type="button" class="add" data-gopay>Edit in Payday routine</button></section>`;
   $('#groups').innerHTML=inc+hint+cards[0]+xfer+cards.slice(1).join('');
@@ -679,7 +689,7 @@ $('#groups').addEventListener('click',e=>{
   else if(add){
     const g=add.dataset.add, id='n'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
     const it={id,g,n:g==='pay3'?'New purchase':g==='epot'?'Emergency pot':'New line',a:0,j:0,v:0};
-    if(OWNG.includes(g)){ it.own=EV; it.left=2; }
+    if(OWNG.includes(g)){ it.own=EV; if(g==='pay3'||g==='epot') it.left=2; }
     S.items.push(it); openG=g; save(); renderGroups(); refresh();
     const el=document.querySelector(`input[data-id="${id}"][data-f="n"]`); if(el){ el.scrollIntoView({block:'center'}); el.focus(); el.select(); }
   }
@@ -725,6 +735,12 @@ $('#setClose').addEventListener('click',closeSet);
 setOv.addEventListener('click',e=>{ if(e.target===setOv) closeSet(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!setOv.hidden) closeSet(); });
 document.addEventListener('click',e=>{ if(e.target.closest('[data-open-set]')) openSet(); if(e.target.closest('[data-gopay]')) setTab('pay'); });
+$('#editBills').addEventListener('click',()=>{
+  if(isSent()){ closeSet(); toast('This month is marked Sent. Unmark it in the Payday routine to edit.'); return; }
+  closeSet(); VIEW='J'; EDIT=true;
+  document.querySelectorAll('#viewSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.view==='J')));
+  setTab('budget'); renderGroups(); renderMbar(); refresh();
+});
 const ppEditOv=$('#ppEditOv');
 function openPPEdit(){ setOv.hidden=true; ppEditOv.hidden=false; $('#ppEditClose').focus(); }
 function closePPEdit(){ ppEditOv.hidden=true; if(ppDone) renderPP(); gear.focus(); }
@@ -740,6 +756,7 @@ dotEls.forEach((d,k)=>d.addEventListener('click',()=>pagesEl.scrollTo({left:k*pa
 setDots();
 let fitRaf=0;
 function fitBudget(){
+  if(TAB==='budget'){ document.body.classList.remove('fitb'); return; }
   if(editing()&&TAB==='budget'){ document.body.classList.remove('fitb'); return; }
   const b=document.body, d=$('#donut'), dots=$('#dots'), tbar=document.querySelector('.tabbar');
   if((TAB==='pay'||TAB==='hol')&&window.innerWidth<=520){ b.classList.add('fitb'); b.classList.toggle('fitb',$('#p-'+TAB).getBoundingClientRect().bottom<=tbar.getBoundingClientRect().top-4); return; }
@@ -764,7 +781,7 @@ window.addEventListener('pageshow',queueFit); window.addEventListener('orientati
 /* ---------------- tabs ---------------- */
 let TAB='budget';
 const TITLES={budget:'Monthly budget',pay:'Payday routine',hol:'Holidays',pp:'House plan'};
-const TABS_OFF=['budget','pp','hol'];
+const TABS_OFF=['pp','hol'];
 function setTab(name){
   if(TABS_OFF.includes(name)) return;
   TAB=name;
@@ -773,7 +790,7 @@ function setTab(name){
   ['budget','pp','pay','hol'].forEach(k=>$('#tab-'+k).setAttribute('aria-selected',String(k===name)));
   $('#ttl').textContent=TITLES[name];
   $('#mbar').hidden=!(name==='budget'||name==='pay'); renderMbar(); renderPayRows();
-  $('#dots').hidden=name!=='budget';
+  $('#dots').hidden=true;
   if(name==='pp'&&typeof renderPP==='function') renderPP();
   if(typeof queueFit==='function') queueFit();
   window.scrollTo(0,0);
@@ -849,6 +866,7 @@ function payRowHTML(it){
   const d=payOn()?'':' disabled';
   return `<div class="row pay" data-rid="${esc(it.id)}"><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(it.n)}" data-pid="${esc(it.id)}" data-f="n" aria-label="Name of this bill"${d}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${it.a}" data-pid="${esc(it.id)}" data-f="a" aria-label="${esc(it.n)} this month"${d}></label><button type="button" class="x" data-pdel="${esc(it.id)}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
 }
+const potShared=()=>{ const m=new Map(); S.items.filter(i=>i.g==='pot'&&i.sh&&i.j+i.v>0).forEach(i=>m.set(i.n,(m.get(i.n)||0)+i.j+i.v)); return [...m].map(([n,a])=>({n,a})); };
 const hhOf=by=>S.items.filter(i=>i.g==='fixed'&&i[fOf(by)]>0);
 const hhShown=by=>hhOf(by).filter(i=>i.j!==i.v);
 const SEP='<div class="psep"></div>';
@@ -856,7 +874,8 @@ function renderPayRows(){
   ['J','V'].forEach(by=>{
     const f=fOf(by), hh=hhShown(by), st=settleItems(VM).filter(i=>i.by===by), other=S.pay.items.filter(i=>i.by===by), secs=[];
     const ln=(n,a)=>`<div class="line"><span>${esc(n)}</span><b class="num">${gbp2(a)}</b><span class="p"></span></div>`;
-    if(hh.length) secs.push(hh.map(i=>ln(i.n,i[f])).join(''));
+    const sp=by==='J'?potShared():[];
+    if(hh.length||sp.length) secs.push(hh.map(i=>ln(i.n,i[f])).concat(sp.map(r=>ln(r.n,r.a))).join(''));
     if(by==='J') secs.push(`<div class="row e3 hp"><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(S.months[VM].hpn||'Holiday pot')}" data-hpn aria-label="Name of the holiday pot line"${payOn()?'':' disabled'}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${S.hp[by]||''}" placeholder="0" data-hp="${by}" aria-label="Holiday pot this month"${payOn()?'':' disabled'}></label><span></span></div>`);
     if(st.length) secs.push(st.map(i=>ln(i.n,i.a)).join(''));
     secs.push(`<div class="prows" data-by="${by}">${other.map(payRowHTML).join('')}</div>`);
@@ -864,7 +883,7 @@ function renderPayRows(){
   });
 }
 function payParts(by){
-  const f=fOf(by), hh=hhShown(by).reduce((a,i)=>a+i[f],0), all=S.items.filter(i=>i.g==='fixed').reduce((a,i)=>a+i[f],0);
+  const f=fOf(by), hh=hhShown(by).reduce((a,i)=>a+i[f],0)+(by==='J'?potShared().reduce((a,r)=>a+r.a,0):0), all=S.items.filter(i=>i.g==='fixed').reduce((a,i)=>a+i[f],0)+(by==='J'?potShared().reduce((a,r)=>a+r.a,0):0);
   const hp=by==='J'?(S.hp.J||0):0, st=settleItems(VM).filter(i=>i.by===by).reduce((a,i)=>a+i.a,0), oth=S.pay.items.filter(i=>i.by===by).reduce((a,i)=>a+i.a,0);
   return {shown:hh+hp+st+oth, all:all+hp+st+oth};
 }
@@ -1023,8 +1042,31 @@ if('ResizeObserver' in window){ new ResizeObserver(()=>{ if(TAB==='pp'&&PPR&&$('
 $('#ppCh').addEventListener('toggle',()=>{ if($('#ppCh').open&&PPR) ppChart(PPR); });
 document.querySelectorAll('#p-pp details').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) document.querySelectorAll('#p-pp details').forEach(o=>{ if(o!==d) o.open=false; }); }));
 
+const BILLK=['fixed','pers','pay3'], SAVK=['holiday','invest','pot','epot'];
+const costOf=(it,p)=>(it.g==='fixed'||(it.g==='pay3'&&it.sh))?(it.j+it.v)/2:it[fOf(p)];
+let openS=null;
+function simpleLines(keys){
+  const out=[];
+  for(const k of keys){ const by=new Map();
+    for(const it of S.items.filter(i=>i.g===k)){ const a=it.j+it.v; if(a<=0) continue; const r=by.get(it.n)||{n:it.n,a:0,left:null}; r.a+=a; if(typeof it.left==='number') r.left=Math.max(r.left??0,it.left); by.set(it.n,r); }
+    by.forEach(r=>out.push(r)); }
+  return out;
+}
+function renderSimple(){
+  const inc=S.incJ+S.incV, tot=ks=>S.items.filter(i=>ks.includes(i.g)).reduce((a,i)=>a+i.j+i.v,0);
+  const bills=tot(BILLK), sav=tot(SAVK), left=inc-bills-sav;
+  const rem=p=>(p==='J'?S.incJ:S.incV)-S.items.filter(i=>BILLK.concat(SAVK).includes(i.g)).reduce((a,i)=>a+costOf(i,p),0);
+  const ln=r=>`<div class="line"><span>${esc(r.n)}</span><b class="num">${gbp(r.a)}</b><span class="p">${r.left===null?'':(r.left>0?r.left+' to go':'last')}</span></div>`;
+  const card=(k,n,colv,amt,keys)=>`<section class="gcard acc${openS===k?' open':''}" data-s="${k}" style="--gc:var(${colv})"><header tabindex="0" role="button" aria-expanded="${openS===k}"><span class="dot"></span><div class="gn"><b>${n}</b></div><div class="gt"><b class="num">${gbp(amt)} /mo</b></div></header><div class="rows ro">${simpleLines(keys).map(ln).join('')||'<div class="hint" style="padding:10px 0">Nothing here yet</div>'}</div></section>`;
+  const cls=v=>v<0?' neg':'', sg=v=>(v<0?'−':'')+gbp(Math.abs(v));
+  $('#simple').innerHTML=`<div class="hrow"><span>Take-home pay</span><b class="num">${gbp(inc)} /mo</b></div>`+
+    card('bills','Bills','--c-fixed',bills,BILLK)+card('sav','Savings and pots','--c-holiday',sav,SAVK)+
+    `<section class="card htot"><div class="hl">Left to spend</div><div class="big num${cls(left)}">${sg(left)}</div><div class="mini"><div><span class="l">Julian</span><b class="num${cls(rem('J'))}">${sg(rem('J'))}</b></div><div><span class="l">Viv</span><b class="num${cls(rem('V'))}">${sg(rem('V'))}</b></div></div></section>`;
+}
+$('#simple').addEventListener('click',e=>{ const h=e.target.closest('.gcard>header'); if(!h) return; const k=h.parentElement.dataset.s; openS=openS===k?null:k; renderSimple(); });
+$('#simple').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.gcard>header')){ e.preventDefault(); e.target.click(); } });
 function refresh(){
-  calc(); renderSummary(); renderView(); if(typeof renderHol==='function') renderHol(); if(typeof queueFit==='function') queueFit(); renderGroupTotals(); renderDonut(); renderRule(); renderPayRows(); renderPay(); renderMbar(); updateSaveState();
+  calc(); renderSummary(); renderView(); renderSimple(); if(typeof renderHol==='function') renderHol(); if(typeof queueFit==='function') queueFit(); renderGroupTotals(); renderDonut(); renderRule(); renderPayRows(); renderPay(); renderMbar(); updateSaveState();
 }
 
 
@@ -1147,7 +1189,8 @@ $('#holAdd').addEventListener('click',()=>{
 /* ---------------- months ---------------- */
 const isPast=()=>mDiff(VM,mClamp(nowKey()))<0, payOn=()=>!isSent()&&(!isPast()||EDIT);
 function applyEdit(){
-  $('#view').hidden=editing(); $('#groups').hidden=!editing(); $('#applyWrap').hidden=!editing(); $('#p-pay').classList.toggle('locked',!payOn());
+  const ed=editing(); $('#simple').hidden=ed; $('#viewSeg').hidden=!ed; $('#pages').hidden=!ed; $('#dots').hidden=true; $('#view').hidden=true; $('#groups').hidden=!ed; $('#applyWrap').hidden=!ed;
+  document.querySelector('#viewSeg [data-view=all]').hidden=true; $('#p-pay').classList.toggle('locked',!payOn());
   document.querySelectorAll('#p-pay input').forEach(i=>{ i.disabled=!payOn()||!!i.closest('.row.pay')&&!i.dataset.pid; });
   const cb=$('#mEditCb'); if(cb) cb.checked=EDIT;
 }
@@ -1155,7 +1198,7 @@ function renderMbar(){
   const nk=mClamp(nowKey()), d=mDiff(VM,nk), past=d<0;
   $('#mTitle').textContent=mName(VM);
   $('#mSub').textContent=isSent()?'Sent · locked':d===0?'This month':d===-1?(EDIT?'Last month · editing':'Last month · locked'):d===1?'Next month':past?(EDIT?'Past month · editing':'Past month · locked'):'Planned ahead';
-  $('#mEdit').hidden=isSent()||(TAB==='pay'&&!past)||(TAB==='budget'&&VIEW==='all');
+  $('#mEdit').hidden=isSent()||(TAB==='pay'&&!past)||(TAB==='budget'&&!EDIT);
   $('#mEditL').textContent=past&&!EDIT?'Unlock':EDIT?'Editing':'Allow edits';
   $('#mPrev').disabled=mIdx(VM)<=mIdx(MSTART); $('#mNext').disabled=mIdx(VM)>=mIdx(mMax());
   applyEdit();
@@ -1191,7 +1234,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='4.17', APP_DATE='16 Dec 2026';
+const APP_VERSION='5.0', APP_DATE='16 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

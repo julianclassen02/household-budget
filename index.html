@@ -374,12 +374,12 @@ html{overscroll-behavior-y:none}
       <section class="gcard acc" data-pg="J" style="--gc:var(--j)" aria-label="Julian pays">
         <header tabindex="0" role="button" aria-expanded="false"><span class="dot"></span><div class="gn"><b>Julian pays</b></div><div class="gt"><b class="num" id="paytot-J"></b></div></header>
         <div class="rows" id="payrows-J"></div>
-        <button type="button" class="add" data-padd="J">+ Add other</button>
+        <button type="button" class="add" data-padd="J">+ Add</button>
       </section>
       <section class="gcard acc" data-pg="V" style="--gc:var(--c-fun)" aria-label="Viv pays">
         <header tabindex="0" role="button" aria-expanded="false"><span class="dot"></span><div class="gn"><b>Viv pays</b></div><div class="gt"><b class="num" id="paytot-V"></b></div></header>
         <div class="rows" id="payrows-V"></div>
-        <button type="button" class="add" data-padd="V">+ Add other</button>
+        <button type="button" class="add" data-padd="V">+ Add</button>
       </section>
       <section class="gcard acc" data-pg="S" id="payso" style="--gc:var(--c-pot)" aria-label="Standing orders" hidden>
         <header tabindex="0" role="button" aria-expanded="false"><span class="dot"></span><div class="gn"><b>Standing orders</b></div><div class="gt"></div></header>
@@ -525,6 +525,7 @@ function normalise(s){
 }
 function rollMonth(b,d){
   const m=clone(b); delete m.sent; if(d<1) { m.st=[]; return m; }
+  m.pay={...m.pay,items:[]};
   const items=[], st=[];
   for(const it of m.items){
     if(typeof it.left==='number'){
@@ -869,7 +870,7 @@ const nf2=new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'});
 const gbp2=v=>{const r=Math.round(v*100)/100;return (r<0?'−':'')+nf2.format(Math.abs(r));};
 function payRowHTML(it){
   const d=payOn()?'':' disabled';
-  return `<div class="row pay" data-rid="${esc(it.id)}"><input class="nm" type="text" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(it.n)}" data-pid="${esc(it.id)}" data-f="n" aria-label="Name of this bill"${d}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${it.a}" data-pid="${esc(it.id)}" data-f="a" aria-label="${esc(it.n)} this month"${d}></label><button type="button" class="x" data-pdel="${esc(it.id)}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
+  return `<div class="row pay" data-rid="${esc(it.id)}"><input class="nm" type="text" placeholder="What was paid" autocomplete="off" autocorrect="off" enterkeyhint="done" value="${esc(it.n)}" data-pid="${esc(it.id)}" data-f="n" aria-label="Name of this bill"${d}><label class="amt"><i>£</i><input type="number" inputmode="decimal" step="0.01" value="${it.a}" data-pid="${esc(it.id)}" data-f="a" aria-label="${esc(it.n)} this month"${d}></label><button type="button" class="x" data-pdel="${esc(it.id)}" aria-label="Remove ${esc(it.n)}">×</button></div>`;
 }
 const jointOn=()=>mIdx(VM)>=mIdx(JOINT);
 const potShared=()=>{ if(jointOn()) return []; const m=new Map(); S.items.filter(i=>i.g==='pot'&&i.sh&&i.j+i.v>0).forEach(i=>m.set(i.n,(m.get(i.n)||0)+i.j+i.v)); return [...m].map(([n,a])=>({n,a})); };
@@ -943,7 +944,7 @@ $('#p-pay').addEventListener('click',e=>{
   if(del){ S.pay.items=S.pay.items.filter(i=>i.id!==del.dataset.pdel); save(); renderPayRows(); renderPay(); }
   else if(add){
     const id='p'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
-    S.pay.items.push({id,by:add.dataset.padd,n:'Other',a:0}); save(); renderPayRows(); renderPay();
+    S.pay.items.push({id,by:add.dataset.padd,n:'',a:0}); save(); renderPayRows(); renderPay();
     const el=document.querySelector(`input[data-pid="${id}"][data-f="n"]`); if(el){el.focus();el.select();}
   }
 });
@@ -1249,7 +1250,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='5.2', APP_DATE='30 Dec 2026';
+const APP_VERSION='5.3', APP_DATE='30 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

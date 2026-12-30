@@ -176,6 +176,7 @@ details.sec>summary:has(.hint)::after{margin-left:0}
 .yh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 .yh b{font-family:var(--display);font-size:18px}
 .tog{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:44px}
+.ppg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.ppg .tl{margin:0;padding:14px}.ppg .tl .l{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}.ppg .tl .l i{width:10px;height:10px;border-radius:3px;flex:none}.ppg .tl .v{font-size:22px;font-weight:700;margin-top:6px}
 .g4{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .g2c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:8px}.g2c .cell{display:flex;flex-direction:column;gap:6px;position:relative}
 .pph b{font-size:13px;color:var(--muted)}.pps{font-size:13px;font-weight:600;margin:8px 0 6px}
@@ -399,6 +400,7 @@ html{overscroll-behavior-y:none}
   <section id="p-pp" role="tabpanel" aria-labelledby="tab-pp" hidden>
     <div id="ppOut">
       <section class="card htot" id="ppHead"></section>
+      <div class="ppg" id="ppTiles"></div>
       <section class="card" id="ppCh"><div class="legend2" id="ppChL"></div><div class="chart" id="ppChart" role="img"></div></section>
     </div>
     <button type="button" class="btn ghost block" id="ppEditOpen" style="margin-top:12px">Edit house plan</button>
@@ -1049,7 +1051,9 @@ function renderPP(){
   if(!ppDone) return;
   const CT=ppCT(), R=ppRun(CT), N=PLN; PPR=R;
   const allTot=R.lisa[N]+R.lb[N]+R.ms[N]+R.lo[N];
-  $('#ppHead').innerHTML=`<div class="hl">Saved by April 2030</div><div class="big num">${gbp(allTot)}</div><div class="hs">${gbp(R.lisa[N])} of it is the LISA deposit</div>`;
+  $('#ppHead').innerHTML=`<div class="hl">Saved by April 2030</div><div class="big num">${gbp(allTot)}</div>`;
+  const T=[['--pot-lisa','LISAs (deposit)',R.lisa[N]],['--pot-buy','Buying costs',R.lb[N]],['--pot-reno','Renovations',R.ms[N]],['--pot-long','Long term',R.lo[N]]];
+  $('#ppTiles').innerHTML=T.map(t=>`<div class="card tl"><div class="l"><i style="background:var(${t[0]})"></i>${t[1]}</div><div class="v num">${gbp(t[2])}</div></div>`).join('');
   ppChart(R);
 }
 /* inputs: one block per year */
@@ -1262,7 +1266,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='5.8', APP_DATE='30 Dec 2026';
+const APP_VERSION='5.9', APP_DATE='30 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());

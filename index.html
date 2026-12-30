@@ -466,7 +466,7 @@ const GROUPS=[
 ];
 const BASE=GROUPS, GKEYS=BASE.map(g=>g.k), ALLK=GROUPS.map(g=>g.k);
 const MFULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const MSTART='2026-12';
+const MSTART='2027-01';
 const mkOf=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
 const nowKey=()=>{const d=new Date();return mkOf(d.getFullYear(),d.getMonth());};
 const mIdx=k=>{const a=k.split('-').map(Number);return a[0]*12+a[1]-1;};
@@ -554,7 +554,7 @@ function build(o){
     const okItems=a=>Array.isArray(a)&&a.length&&a.every(i=>i&&typeof i.id==='string'&&typeof i.n==='string'&&typeof i.a==='number'&&GKEYS.includes(i.g));
     const okPay=p=>p&&typeof p==='object'&&Array.isArray(p.items)&&typeof p.label==='string'&&PAYSPLITS.includes(p.split)&&p.items.every(i=>i&&typeof i.id==='string'&&typeof i.n==='string'&&typeof i.a==='number'&&(i.by==='J'||i.by==='V'));
     const mk=src=>({sp:Math.max(0,Math.min(3,Number(src.sp)||0)),hp:src.hp,st:Array.isArray(src.st)?src.st:[],items:okItems(src.items)?clone(src.items):clone(DEF.items),incJ:typeof src.incJ==='number'?src.incJ:0,incV:typeof src.incV==='number'?src.incV:0,pay:okPay(src.pay)?clone(src.pay):clone(DEF.pay),...(src.sent?{sent:1}:{}),...(src.hpn?{hpn:String(src.hpn).slice(0,40)}:{})});
-    if(o.months&&typeof o.months==='object'&&!Array.isArray(o.months)){ months={}; for(const k in o.months) if(mOk(k)&&o.months[k]&&typeof o.months[k]==='object') months[k]=mk(o.months[k]); }
+    if(o.months&&typeof o.months==='object'&&!Array.isArray(o.months)){ months={}; for(const k in o.months) if(mOk(k)&&mIdx(k)>=mIdx(MSTART)&&o.months[k]&&typeof o.months[k]==='object') months[k]=mk(o.months[k]); }
     if(!months||!Object.keys(months).length) months={[MSTART]:mk(o)};
     if(Array.isArray(o.hols)&&o.hols.every(h=>h&&typeof h.id==='string'&&typeof h.n==='string'&&typeof h.y==='number'&&typeof h.m==='number')) s.hols=o.hols;
     if(Array.isArray(o.plans)&&o.plans.every(p=>p&&typeof p.id==='string'&&typeof p.n==='string')) s.plans=o.plans;
@@ -1083,7 +1083,7 @@ function hBar(h,max,cls){ return `<span class="sbar${cls||''}" aria-hidden="true
 function potCard(y,spent){
   const pot=holPot(y), left=pot-spent;
   if(pot<=0) return `<section class="card htot"><div class="hl">Holiday pot ${y}</div><div class="hs">Add a monthly amount to Holiday pot in the budget to see what is left for the year.</div></section>`;
-  return `<section class="card htot"><div class="hl">${left>=0?'Left in the holiday pot':'Over the holiday pot by'}</div><div class="big num">${gbp(Math.abs(left))}</div><span class="sbar lg" aria-hidden="true"><i style="width:${Math.min(100,spent/pot*100)}%;background:var(--c-holiday)"></i></span><div class="mini"><div><span class="l">Estimated pot</span><b class="num">${gbp(pot)}</b></div><div><span class="l">Spent</span><b class="num">${gbp(spent)}</b></div></div><div class="hs">The Holiday pot in your monthly budget over 12 months${y+'-01'<MSTART?', using December 2026’s amount for earlier months':''}${holCarry(y)>0?`, plus ${gbp(holCarry(y))} carried in`:''}.</div></section>`;
+  return `<section class="card htot"><div class="hl">${left>=0?'Left in the holiday pot':'Over the holiday pot by'}</div><div class="big num">${gbp(Math.abs(left))}</div><span class="sbar lg" aria-hidden="true"><i style="width:${Math.min(100,spent/pot*100)}%;background:var(--c-holiday)"></i></span><div class="mini"><div><span class="l">Estimated pot</span><b class="num">${gbp(pot)}</b></div><div><span class="l">Spent</span><b class="num">${gbp(spent)}</b></div></div><div class="hs">The Holiday pot in your monthly budget over 12 months${y+'-01'<MSTART?', using ${mName(MSTART)}’s amount for earlier months':''}${holCarry(y)>0?`, plus ${gbp(holCarry(y))} carried in`:''}.</div></section>`;
 }
 function holPot(y){
   const tmp={months:Object.assign({},S.months)}; let pot=0;
@@ -1220,7 +1220,7 @@ $('#applyLater').addEventListener('click',()=>{
   }
   save(); toast('Applied to '+n+' later month'+(n===1?'':'s'));
 });
-function setMonth(k){
+function setMonth(k){ k=mClamp(k);
   commit(S); const nx=mFromIdx(mIdx(k)+1); for(const x in S.months) if(S.months[x].v&&x!==k&&x!==nx) delete S.months[x];
   VM=k; EDIT=false; link(S); sel=null; renderAll();
 }
@@ -1234,7 +1234,7 @@ $('#mEditCb').addEventListener('change',e=>{ EDIT=e.target.checked; renderAll();
 
 
 /* ---------------- sync (Supabase, household code) ---------------- */
-const APP_VERSION='5.0', APP_DATE='16 Dec 2026';
+const APP_VERSION='5.1', APP_DATE='30 Dec 2026';
 $('#appVer').textContent='Version '+APP_VERSION+' · '+APP_DATE;
 const SB_URL='https://znlopgzwwbqlgsljtsnd.supabase.co', SB_KEY='sb_publishable_gJaJDnnzM1hy3ZLxda3EjQ_jr5BZleZ', SYKEY='household-budget-sync';
 const SY=Object.assign({code:'',rev:0,msg:'',busy:false,dirty:false,timer:null},(()=>{const o=parseJ(readLS(SYKEY));return o&&typeof o.code==='string'?{code:o.code,rev:Number(o.rev)||0}:{};})());
